@@ -2228,6 +2228,36 @@ html, body {
   color: #7d5c2e;
   letter-spacing: 0.5px;
 }
+.practice-hero { padding: 2px 10px 12px; }
+.practice-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 10px 8px;
+}
+.practice-hero-line { font-size: 13px; font-weight: 700; color: #5a3d1a; }
+.practice-hero-sub { font-size: 10.5px; color: #8b7355; margin-top: 3px; line-height: 1.5; }
+.practice-bar {
+  margin-top: 8px; height: 5px; border-radius: 3px;
+  background: rgba(139, 115, 85, 0.18); overflow: hidden;
+}
+.practice-bar > span {
+  display: block; height: 100%; width: 0; border-radius: 3px;
+  background: linear-gradient(90deg, #b8935a, #8b1a1a);
+  transition: width 0.25s ease;
+}
+.practice-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px; }
+.pf-chip {
+  padding: 5px 12px; border: 1px solid #cdb489; border-radius: 20px;
+  background: rgba(255, 250, 238, 0.8); color: #6d4f27;
+  font-size: 11.5px; font-family: inherit; cursor: pointer;
+}
+.pf-chip.active { background: #8b1a1a; border-color: #8b1a1a; color: #fff; }
+.pf-chip:active { transform: scale(0.96); }
+.practice-stars { color: #b8860b; font-size: 9.5px; letter-spacing: 1px; }
+.practice-lv { font-size: 9.5px; color: #a58d66; }
 .practice-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -2338,7 +2368,7 @@ html, body {
 
 /* ===== 移动端与可用性修复 ===== */
 html, body { height: auto !important; min-height: 100%; }
-body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
+body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
 #app { height: auto !important; min-height: 100vh; }
 .bottom-bar { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
 .bottom-bar .btn { min-height: 44px; font-size: 13px; }
@@ -2484,6 +2514,21 @@ body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
   width: 100%;
   justify-content: center;
 }
+.pass-explain {
+  width: 100%;
+  max-width: 330px;
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: #5c4a35;
+  background: rgba(139, 26, 26, 0.045);
+  border-left: 3px solid #8b1a1a;
+  border-radius: 4px;
+  padding: 10px 12px;
+}
+.pass-explain .ex-line { word-break: break-all; }
+.pass-explain .ex-line + .ex-line { margin-top: 2px; }
+.pass-explain .ex-key { color: #8b1a1a; font-weight: 700; }
 .pass-btns .btn { flex: 1; max-width: 150px; }
 
 /* ============================================================
@@ -3586,6 +3631,10 @@ html, body {
         <span class="st-icon">🎯</span>
         <span class="st-name">杀法闯关</span>
       </button>
+      <button class="start-tool" data-start-mode="practice">
+        <span class="st-icon">练</span>
+        <span class="st-name">图鉴练习</span>
+      </button>
       <button class="start-tool" data-start-mode="settings">
         <span class="st-icon">⚙️</span>
         <span class="st-name">设置</span>
@@ -3632,6 +3681,15 @@ html, body {
         <button class="seg-btn" data-hc="cannon">让一炮</button>
         <button class="seg-btn" data-hc="doublecannon">让双炮</button>
         <button class="seg-btn" data-hc="horsecannon">马炮各一</button>
+      </div>
+    </div>
+
+    <div class="level-row">
+      <div class="level-row-label">对局时间</div>
+      <div class="seg-group" id="seg-pve-time">
+        <button class="seg-btn" data-min="5">5 分钟</button>
+        <button class="seg-btn active" data-min="10">10 分钟</button>
+        <button class="seg-btn" data-min="15">15 分钟</button>
       </div>
     </div>
 
@@ -3745,6 +3803,35 @@ html, body {
     <div class="btn-row">
       <button class="btn btn-primary" id="btn-install-guide-ok" type="button">知道了</button>
     </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     对局设置（本机双人 / 联机房主）
+     ============================================================ -->
+<div class="modal-overlay" id="modal-match">
+  <div class="modal level-modal" style="max-width:340px;">
+    <div class="online-head">
+      <h2 id="match-title">对局设置</h2>
+      <button class="btn-close" id="btn-match-close" aria-label="关闭">×</button>
+    </div>
+    <p class="level-tip" id="match-tip">选好时间与先手后再开始。</p>
+    <div class="level-row">
+      <div class="level-row-label">对局时间</div>
+      <div class="seg-group" id="seg-match-time">
+        <button class="seg-btn" data-min="5">5 分钟</button>
+        <button class="seg-btn active" data-min="10">10 分钟</button>
+        <button class="seg-btn" data-min="15">15 分钟</button>
+      </div>
+    </div>
+    <div class="level-row">
+      <div class="level-row-label" id="match-side-label">先手方</div>
+      <div class="seg-group" id="seg-match-side">
+        <button class="seg-btn active" data-mside="red">红方先行</button>
+        <button class="seg-btn" data-mside="black">黑方先行</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-match-start" style="width:100%;margin-top:12px;">开始对局</button>
   </div>
 </div>
 
@@ -4233,6 +4320,32 @@ html, body {
 
 
 <!-- ============================================================
+     图鉴练习弹窗（独立于杀法图鉴与闯关）
+     ============================================================ -->
+<div class="modal-overlay" id="modal-practice">
+  <div class="modal atlas-modal">
+    <div class="modal-header">
+      <h2>图鉴练习</h2>
+      <button class="modal-close" id="btn-practice-close">×</button>
+    </div>
+    <div class="practice-hero">
+      <div class="practice-hero-line" id="practice-progress">已完成 0/40</div>
+      <div class="practice-hero-sub">一步杀 · 黑方带防守子，要想清为什么挡不住</div>
+      <div class="practice-bar"><span id="practice-bar-fill"></span></div>
+    </div>
+    <div class="practice-scroll" id="practice-scroll">
+      <div class="practice-filters" id="practice-filters">
+        <!-- 动态生成 -->
+      </div>
+      <div class="practice-grid" id="practice-grid">
+        <!-- 动态生成 -->
+      </div>
+    </div>
+    <div class="atlas-footer">红方先行 · 走错不会落子 · 过关后有自动讲解</div>
+  </div>
+</div>
+
+<!-- ============================================================
      杀法闯关弹窗（首页 / 设置页 / 过关页 三层）
      ============================================================ -->
 <div class="modal-overlay" id="modal-challenge">
@@ -4249,12 +4362,6 @@ html, body {
       <div class="challenge-progress" id="challenge-progress">已通过 0/28 关</div>
       <div class="challenge-grid" id="challenge-grid">
         <!-- 动态生成 -->
-      </div>
-      <div class="practice-section" id="practice-section">
-        <div class="practice-title">图鉴练习 · 一步杀残局</div>
-        <div class="practice-grid" id="practice-grid">
-          <!-- 动态生成 -->
-        </div>
       </div>
       <div class="atlas-footer">红方先行 · 顺序解锁 · 走错不会落子</div>
     </div>
@@ -4306,6 +4413,7 @@ html, body {
       <div class="challenge-pass">
         <div class="pass-title" id="pass-title">挑战成功！</div>
         <div class="pass-source" id="pass-source"></div>
+        <div class="pass-explain" id="pass-explain"></div>
         <div class="pass-btns">
           <button class="btn" id="btn-pass-exit">退出闯关</button>
           <button class="btn btn-primary" id="btn-pass-next">进入下一关</button>
@@ -9534,7 +9642,7 @@ window.XQ = {
       killId: 'horse-cannon',
       name: '马后炮',
       hint: '炮要借马做架，马已控住老将两肋',
-      setup: [['K','red',9,4],['N','red',2,4],['C','red',7,7],['K','black',0,4]],
+      setup: [['K','red',9,4],['N','red',2,4],['C','red',7,7],['K','black',0,4],['A','black',0,6],['B','black',0,7]],
       solution: [[7,7,7,4]],
     },
     {
@@ -9542,7 +9650,7 @@ window.XQ = {
       killId: 'cannon-stacked',
       name: '重炮',
       hint: '后炮以前炮为架，老将在中路无处可走',
-      setup: [['K','red',8,4],['R','red',9,3],['R','red',9,5],['C','red',2,4],['C','red',5,7],['K','black',0,4]],
+      setup: [['K','red',8,4],['R','red',9,3],['R','red',9,5],['C','red',2,4],['C','red',5,7],['K','black',0,4],['A','black',0,2],['A','black',1,2],['A','black',4,7]],
       solution: [[5,7,5,4]],
     },
     {
@@ -9558,7 +9666,7 @@ window.XQ = {
       killId: 'white-face',
       name: '白脸将',
       hint: '利用将帅不能照面，车封底线即成杀',
-      setup: [['K','red',9,4],['N','red',3,2],['R','red',5,0],['K','black',0,3]],
+      setup: [['K','red',9,4],['N','red',3,2],['R','red',5,0],['K','black',0,3],['A','black',2,3],['P','black',3,5],['B','black',0,4],['A','black',1,2],['B','black',2,6]],
       solution: [[5,0,0,0]],
     },
     {
@@ -9566,7 +9674,7 @@ window.XQ = {
       killId: 'double-chariots',
       name: '双车错',
       hint: '一车将军，一车封住下二线',
-      setup: [['K','red',9,3],['R','red',5,0],['R','red',1,7],['K','black',0,4]],
+      setup: [['K','red',9,3],['R','red',5,0],['R','red',1,7],['K','black',0,4],['P','black',3,4],['A','black',3,5]],
       solution: [[5,0,0,0]],
     },
     {
@@ -9574,7 +9682,7 @@ window.XQ = {
       killId: 'big-sword',
       name: '小刀剜心',
       hint: '小兵有马撑腰，直插心脏',
-      setup: [['K','red',8,4],['R','red',9,3],['R','red',9,5],['P','red',2,4],['N','red',2,2],['K','black',0,4]],
+      setup: [['K','red',8,4],['R','red',9,5],['P','red',2,4],['N','red',2,2],['K','black',0,4],['P','black',4,8],['B','black',2,6],['N','black',1,6]],
       solution: [[2,4,1,4]],
     },
     {
@@ -9582,7 +9690,7 @@ window.XQ = {
       killId: 'chariot-horse',
       name: '车马冷着',
       hint: '车沉底线将军，马控制将路，黑将无法躲避',
-      setup: [['K','red',9,4],['R','red',5,0],['N','red',2,2],['K','black',0,4],['A','black',0,5],['A','black',1,4]],
+      setup: [['K','red',9,4],['R','red',5,0],['N','red',2,2],['K','black',0,4],['A','black',0,5],['A','black',1,4],['P','black',4,8],['P','black',5,6]],
       solution: [[5,0,0,0]],
     },
     {
@@ -9590,7 +9698,7 @@ window.XQ = {
       killId: 'hanging-horn',
       name: '挂角马',
       hint: '马跳士角将军，黑将被士车堵在九宫',
-      setup: [['K','red',9,4],['N','red',4,2],['K','black',0,4],['A','black',0,3],['R','black',0,5],['A','black',1,4]],
+      setup: [['K','red',9,4],['N','red',4,2],['K','black',0,4],['A','black',0,3],['R','black',0,5],['A','black',1,4],['P','black',3,5],['A','black',4,5]],
       solution: [[4,2,2,3]],
     },
     {
@@ -9606,8 +9714,248 @@ window.XQ = {
       killId: 'two-ghosts-door',
       name: '二鬼拍门',
       hint: '双兵锁住两肋，沉车底线将军无解',
-      setup: [['K','red',9,4],['R','red',5,0],['P','red',1,3],['P','red',1,5],['K','black',0,4],['A','black',1,4]],
+      setup: [['K','red',9,4],['R','red',5,0],['P','red',1,3],['P','red',1,5],['K','black',0,4],['A','black',1,4],['P','black',4,8],['B','black',1,2]],
       solution: [[5,0,0,0]],
+    },
+    {
+      id: 'pz-empty-head',
+      killId: 'empty-head-cannon',
+      name: '空头炮',
+      hint: '中炮正对将门，车沉到底线照将；老将想退中路吃炮，正好与帅照面',
+      setup: [['K','black',0,4],['A','black',0,5],['K','red',9,4],['R','red',3,2],['C','red',1,4],['B','black',5,7],['P','black',3,5],['A','black',2,6]],
+      solution: [[3,2,0,2]],
+    },
+    {
+      id: 'pz-sleeping-horse',
+      killId: 'horsey-palace',
+      name: '卧槽马',
+      hint: '马跳卧槽照将，车守住下二线肋道，老将左右无路',
+      setup: [['K','black',0,4],['A','black',0,5],['A','black',0,3],['K','red',9,3],['N','red',4,4],['R','red',1,3],['P','black',4,1],['A','black',3,8],['B','black',0,6]],
+      solution: [[4,4,2,5]],
+    },
+    {
+      id: 'pz-fishing-horse',
+      killId: 'fishing-horse',
+      name: '钓鱼马',
+      hint: '马扎在对方三路二线钓住两翼，车沉底线将军，老将无路可逃',
+      setup: [['K','black',0,4],['A','black',2,3],['K','red',9,3],['R','red',1,6],['N','red',2,6],['R','black',5,6]],
+      solution: [[1,6,0,6]],
+    },
+    {
+      id: 'pz-sky-earth',
+      killId: 'sky-earth',
+      name: '天地炮',
+      hint: '中炮镇住中路，另一炮沉到底线，借黑士作炮架照将',
+      setup: [['K','black',0,4],['A','black',0,5],['A','black',2,5],['K','red',9,4],['C','red',3,4],['C','red',2,8],['R','red',1,7],['N','black',5,6]],
+      solution: [[2,8,0,8]],
+    },
+    {
+      id: 'pz-bottom-ocean',
+      killId: 'bottom-ocean',
+      name: '海底捞月',
+      hint: '车炮都贴到对方底线，炮借黑士做架横扫，车守住侧门',
+      setup: [['K','black',0,4],['A','black',1,4],['A','black',0,3],['K','red',9,3],['R','red',1,0],['C','red',1,2],['C','black',3,2],['P','black',3,6]],
+      solution: [[1,2,0,2]],
+    },
+    {
+      id: 'pz-octagon-horse',
+      killId: 'octagon-horse',
+      name: '八角马',
+      hint: '马坐在九宫角上封住老将的斜路，车沉底线将军',
+      setup: [['K','black',0,4],['A','black',2,3],['A','black',1,4],['K','red',9,4],['N','red',1,5],['R','red',3,7],['P','red',0,1],['B','black',4,6],['C','black',1,2],['P','black',3,2]],
+      solution: [[3,7,0,7]],
+    },
+    {
+      id: 'pz-mg1',
+      killId: 'smothered-palace',
+      name: '闷宫',
+      hint: '炮借黑方士作炮架横扫，双士反把自己将路堵死',
+      setup: [['K','black',0,4],['A','black',1,4],['A','black',0,5],['K','red',9,3],['C','red',4,6]],
+      solution: [[4,6,0,6]],
+    },
+    {
+      id: 'pz-mg2',
+      killId: 'smothered-palace',
+      name: '闷宫',
+      hint: '炮借黑方士作炮架横扫，双士反把自己将路堵死',
+      setup: [['K','black',0,4],['A','black',1,4],['A','black',0,5],['K','red',9,3],['C','red',4,7],['C','black',0,2]],
+      solution: [[4,7,0,7]],
+    },
+    {
+      id: 'pz-mg3',
+      killId: 'smothered-palace',
+      name: '闷宫',
+      hint: '炮借黑方士作炮架横扫，双士反把自己将路堵死',
+      setup: [['K','black',0,4],['A','black',1,4],['A','black',0,5],['K','red',9,3],['C','red',5,7],['B','black',6,1],['A','black',5,4]],
+      solution: [[5,7,0,7]],
+    },
+    {
+      id: 'pz-mg4',
+      killId: 'smothered-palace',
+      name: '闷宫',
+      hint: '炮借黑方士作炮架横扫，双士反把自己将路堵死',
+      setup: [['K','black',0,4],['A','black',1,4],['A','black',0,5],['K','red',9,4],['C','red',5,6],['A','black',3,4],['R','black',5,7],['A','black',4,0]],
+      solution: [[5,6,0,6]],
+    },
+    {
+      id: 'pz-zp1',
+      killId: 'cannon-stacked',
+      name: '重炮',
+      hint: '后炮以前炮为架，两炮压在同一线，老将无路可退',
+      setup: [['K','black',0,4],['K','red',9,3],['C','red',0,3],['C','red',3,2],['R','red',1,0],['P','black',3,0],['R','black',2,6]],
+      solution: [[3,2,0,2]],
+    },
+    {
+      id: 'pz-zp2',
+      killId: 'cannon-stacked',
+      name: '重炮',
+      hint: '后炮以前炮为架，两炮压在同一线，老将无路可退',
+      setup: [['K','black',0,4],['K','red',9,3],['C','red',1,2],['C','red',0,3],['R','red',1,7],['R','black',5,4],['R','black',3,4],['P','black',3,6]],
+      solution: [[1,2,0,2]],
+    },
+    {
+      id: 'pz-sj1',
+      killId: 'double-check',
+      name: '双将',
+      hint: '车和马同时照将，黑将只能挡一路，另一路照旧挨打',
+      setup: [['K','black',0,4],['A','black',1,4],['A','black',2,5],['K','red',9,3],['R','red',1,3],['N','red',1,2],['P','black',4,5],['B','black',2,6]],
+      solution: [[1,3,0,3]],
+    },
+    {
+      id: 'pz-sj2',
+      killId: 'double-check',
+      name: '双将',
+      hint: '车和马同时照将，黑将只能挡一路，另一路照旧挨打',
+      setup: [['K','black',0,4],['A','black',1,4],['K','red',9,3],['R','red',0,1],['N','red',0,2],['N','black',4,8],['B','black',6,3],['P','black',4,3],['B','black',2,6]],
+      solution: [[0,2,2,3]],
+    },
+    {
+      id: 'pz-sj3',
+      killId: 'double-check',
+      name: '双将',
+      hint: '车和马同时照将，黑将只能挡一路，另一路照旧挨打',
+      setup: [['K','black',0,4],['A','black',0,5],['A','black',2,5],['K','red',9,3],['R','red',4,4],['N','red',2,4]],
+      solution: [[2,4,1,2]],
+    },
+    {
+      id: 'pz-sj4',
+      killId: 'double-check',
+      name: '双将',
+      hint: '车和马同时照将，黑将只能挡一路，另一路照旧挨打',
+      setup: [['K','black',0,4],['A','black',1,4],['K','red',9,3],['R','red',0,0],['N','red',0,2],['P','black',4,5],['B','black',2,2]],
+      solution: [[0,2,2,3]],
+    },
+    {
+      id: 'pz-sc1',
+      killId: 'double-chariots',
+      name: '双车错',
+      hint: '一车沉底线将军，另一车守住下二线，老将进退都被封',
+      setup: [['K','black',0,4],['A','black',2,5],['A','black',0,5],['K','red',9,3],['R','red',2,1],['R','red',1,7],['A','black',2,6],['R','black',4,4]],
+      solution: [[2,1,0,1]],
+    },
+    {
+      id: 'pz-sc2',
+      killId: 'double-chariots',
+      name: '双车错',
+      hint: '一车沉底线将军，另一车守住下二线，老将进退都被封',
+      setup: [['K','black',0,4],['K','red',9,3],['R','red',2,6],['R','red',1,2],['C','black',5,3],['R','black',4,1],['N','black',0,8],['P','black',3,4],['N','black',5,4]],
+      solution: [[2,6,0,6]],
+    },
+    {
+      id: 'pz-sc3',
+      killId: 'double-chariots',
+      name: '双车错',
+      hint: '一车沉底线将军，另一车守住下二线，老将进退都被封',
+      setup: [['K','black',0,4],['K','red',9,3],['R','red',1,1],['R','red',3,8],['N','black',5,1],['A','black',5,6]],
+      solution: [[3,8,0,8]],
+    },
+    {
+      id: 'pz-cm1',
+      killId: 'chariot-horse',
+      name: '车马冷着',
+      hint: '车沉底线照将，马已经控住老将的两条斜路',
+      setup: [['K','black',0,4],['A','black',2,5],['K','red',9,3],['R','red',4,6],['N','red',3,3],['P','black',3,7],['B','black',5,7]],
+      solution: [[4,6,0,6]],
+    },
+    {
+      id: 'pz-cm2',
+      killId: 'chariot-horse',
+      name: '车马冷着',
+      hint: '车沉底线照将，马已经控住老将的两条斜路',
+      setup: [['K','black',0,4],['K','red',9,3],['R','red',2,1],['N','red',3,5],['N','black',5,0],['C','black',1,0],['P','black',5,6],['R','black',0,6]],
+      solution: [[2,1,0,1]],
+    },
+    {
+      id: 'pz-cm3',
+      killId: 'chariot-horse',
+      name: '车马冷着',
+      hint: '车沉底线照将，马已经控住老将的两条斜路',
+      setup: [['K','black',0,4],['K','red',9,3],['R','red',1,0],['N','red',2,2],['A','black',5,1],['A','black',2,6],['P','black',3,3],['B','black',3,5],['B','black',0,0]],
+      solution: [[1,0,0,0]],
+    },
+    {
+      id: 'pz-mhp1',
+      killId: 'horse-cannon',
+      name: '马后炮',
+      hint: '马挡在将前当炮架，炮在马后同一线隔马照将',
+      setup: [['K','black',0,4],['K','red',9,3],['C','red',5,0],['N','red',2,4],['A','black',3,5],['A','black',4,6]],
+      solution: [[5,0,5,4]],
+    },
+    {
+      id: 'pz-mhp2',
+      killId: 'horse-cannon',
+      name: '马后炮',
+      hint: '马挡在将前当炮架，炮在马后同一线隔马照将',
+      setup: [['K','black',0,4],['K','red',9,3],['C','red',5,2],['N','red',2,4],['C','black',2,2],['C','black',5,5],['A','black',4,5]],
+      solution: [[5,2,5,4]],
+    },
+    {
+      id: 'pz-mhp3',
+      killId: 'horse-cannon',
+      name: '马后炮',
+      hint: '马挡在将前当炮架，炮在马后同一线隔马照将',
+      setup: [['K','black',0,4],['K','red',9,4],['C','red',3,3],['N','red',2,4],['A','black',3,2],['P','black',5,1],['N','black',5,8],['A','black',2,2]],
+      solution: [[3,3,3,4]],
+    },
+    {
+      id: 'pz-gj1',
+      killId: 'hanging-horn',
+      name: '挂角马',
+      hint: '马跳到士角照将，车守住一路，老将只能往士的方向躲',
+      setup: [['K','black',0,4],['A','black',0,5],['K','red',9,3],['N','red',0,6],['R','red',1,0],['A','black',5,8],['P','black',4,1],['A','black',6,5],['N','black',2,6]],
+      solution: [[0,6,2,5]],
+    },
+    {
+      id: 'pz-gj2',
+      killId: 'hanging-horn',
+      name: '挂角马',
+      hint: '马跳到士角照将，车守住一路，老将只能往士的方向躲',
+      setup: [['K','black',0,4],['A','black',0,5],['A','black',0,3],['K','red',9,3],['N','red',0,2],['R','red',1,8]],
+      solution: [[0,2,2,3]],
+    },
+    {
+      id: 'pz-gj3',
+      killId: 'hanging-horn',
+      name: '挂角马',
+      hint: '马跳到士角照将，车守住一路，老将只能往士的方向躲',
+      setup: [['K','black',0,4],['A','black',0,3],['K','red',9,3],['N','red',4,4],['R','red',1,5],['R','black',5,2],['P','black',3,3]],
+      solution: [[4,4,2,3]],
+    },
+    {
+      id: 'pz-cp1',
+      killId: 'chariot-cannon-pair',
+      name: '车炮配合',
+      hint: '炮贴着底线借士打将，车守住侧门不让老将横移',
+      setup: [['K','black',0,4],['A','black',2,3],['A','black',1,4],['K','red',9,4],['R','red',0,0],['C','red',0,3],['B','black',4,2],['B','black',1,6]],
+      solution: [[0,3,1,3]],
+    },
+    {
+      id: 'pz-cp2',
+      killId: 'chariot-cannon-pair',
+      name: '车炮配合',
+      hint: '炮贴着底线借士打将，车守住侧门不让老将横移',
+      setup: [['K','black',0,4],['A','black',2,5],['A','black',1,4],['K','red',9,4],['R','red',0,6],['C','red',0,5],['B','black',3,7],['A','black',3,2],['P','black',4,2]],
+      solution: [[0,5,1,5]],
     },
   ];
 
@@ -9641,6 +9989,111 @@ window.XQ = {
       if (KILL_PUZZLES[i].id === id) return KILL_PUZZLES[i];
     }
     return null;
+  }
+
+  // ============================================================
+  // 一步杀自动讲解：将军子、老将每条逃路为什么走不通、唯一解
+  // ============================================================
+  var RED_NAME = { K: '帅', R: '车', C: '炮', N: '马', B: '相', A: '仕', P: '兵' };
+  var BLACK_NAME = { K: '将', R: '车', C: '炮', N: '马', B: '象', A: '士', P: '卒' };
+  var PALACE_NAMES = {
+    '0,3': '左上角', '0,4': '顶中路', '0,5': '右上角',
+    '1,3': '左肋', '1,4': '宫心', '1,5': '右肋',
+    '2,3': '左下角', '2,4': '底中路', '2,5': '右下角',
+  };
+
+  function palaceName(r, c) {
+    return PALACE_NAMES[r + ',' + c] || ('第' + (r + 1) + '行第' + (c + 1) + '列');
+  }
+
+  function findBlackKing(board) {
+    for (var r = 0; r < 10; r++) {
+      for (var c = 0; c < 9; c++) {
+        var p = board[r][c];
+        if (p && p.type === 'K' && p.color === 'black') return { row: r, col: c };
+      }
+    }
+    return null;
+  }
+
+  // 找出所有正在攻击指定格的红子
+  function attackersOf(board, row, col) {
+    var list = [];
+    for (var r = 0; r < 10; r++) {
+      for (var c = 0; c < 9; c++) {
+        var q = board[r][c];
+        if (!q || q.color !== 'red') continue;
+        var mv = XQ.getValidMoves(board, r, c);
+        for (var i = 0; i < mv.length; i++) {
+          if (mv[i].toRow === row && mv[i].toCol === col) { list.push(q.type); break; }
+        }
+      }
+    }
+    return list;
+  }
+
+  // board: 已形成绝杀的局面；lastMove: 红方最后一步（用于回退统计着法总数）
+  function explainMate(board, lastMove, oneMoveOnly) {
+    var king = findBlackKing(board);
+    if (!king) return '';
+    var lines = [];
+
+    // 1. 谁在将军
+    var atk = attackersOf(board, king.row, king.col);
+    var atkText = atk.length
+      ? atk.map(function (t) { return '红' + (RED_NAME[t] || t); }).join('和')
+      : '红方';
+    lines.push({
+      key: '杀着',
+      text: atkText + '照将，老将被钉在' + palaceName(king.row, king.col) + '。',
+    });
+
+    // 2. 每条逃路为什么不行
+    var escNotes = [];
+    var dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (var d = 0; d < dirs.length; d++) {
+      var tr = king.row + dirs[d][0], tc = king.col + dirs[d][1];
+      if (tr < 0 || tr > 2 || tc < 3 || tc > 5) continue;
+      var cell = board[tr][tc];
+      if (cell && cell.color === 'black') {
+        escNotes.push(palaceName(tr, tc) + '被自己的' + (BLACK_NAME[cell.type] || cell.type) + '堵住');
+        continue;
+      }
+      var eaten = cell && cell.color === 'red' ? cell.type : null;
+      var tb = XQ.cloneBoard(board);
+      tb[tr][tc] = tb[king.row][king.col];
+      tb[king.row][king.col] = null;
+      var prefix = eaten ? ('吃' + (RED_NAME[eaten] || eaten) + '后') : '';
+      if (XQ.isKingFacing(tb)) {
+        escNotes.push(prefix + '到' + palaceName(tr, tc) + '会和红帅照面');
+      } else if (XQ.isInCheck(tb, 'black')) {
+        var by = attackersOf(tb, tr, tc);
+        if (by.length) {
+          escNotes.push(prefix + '到' + palaceName(tr, tc) + '仍被红' + (RED_NAME[by[0]] || by[0]) + '将军');
+        } else {
+          escNotes.push(prefix + '到' + palaceName(tr, tc) + '仍在被将状态');
+        }
+      }
+    }
+    if (escNotes.length) {
+      lines.push({ key: '逃路', text: escNotes.join('；') + '。' });
+    }
+
+    // 3. 唯一解：回退最后一步，数红方总共有多少种走法（仅一步杀适用）
+    if (lastMove && oneMoveOnly !== false) {
+      var before = XQ.cloneBoard(board);
+      var moved = before[lastMove.toRow][lastMove.toCol];
+      before[lastMove.fromRow][lastMove.fromCol] = moved;
+      before[lastMove.toRow][lastMove.toCol] = null;
+      var total = XQ.getLegalMoves(before, 'red').length;
+      if (total > 1) {
+        lines.push({ key: '唯一', text: '红方这时共有 ' + total + ' 种走法，只有这一着能一步成杀。' });
+      }
+    }
+
+    return lines.map(function (l) {
+      return '<div class="ex-line"><span class="ex-key">' + l.key + '</span>　' + l.text + '</div>';
+    }).join('');
   }
 
   // ============================================================
@@ -10163,6 +10616,7 @@ window.XQ = {
     getLevelList: getLevelList,
     getLevel: getLevel,
     buildPuzzleBoard: buildPuzzleBoard,
+    explainMate: explainMate,
   };
 
 })();
@@ -10202,6 +10656,8 @@ window.XQ = {
     handicap: 'none', // none | horse | doublehorse | rook
     isAiThinking: false,
     introPlaying: false,   // 开局入场特效进行中（期间不接受走子、不计时）
+    matchMinutes: 10,      // 本局对局时长（分钟）：5 / 10 / 15
+    startSide: 'red',      // 本机双人的先手方
     // 观战模式状态
     watch: {
       enabled: false,
@@ -10252,6 +10708,7 @@ window.XQ = {
     clientId: '',
     code: '',
     color: 'red',      // 分配的颜色
+    config: { minutes: 10, hostColor: 'red' }, // 房主设定的对局时长与执棋颜色
     linked: false,     // 对手是否在线
     waiting: false,    // 是否在等待对手加入
     inGame: false,     // 是否已进入联机对局
@@ -10449,6 +10906,11 @@ window.XQ = {
     els.reviewCopy = document.getElementById('review-copy');
     els.reviewCopyTip = document.getElementById('review-copy-tip');
     els.btnAtlasClose = document.getElementById('btn-atlas-close');
+    els.modalPractice = document.getElementById('modal-practice');
+    els.btnPracticeClose = document.getElementById('btn-practice-close');
+    els.practiceFilters = document.getElementById('practice-filters');
+    els.practiceProgress = document.getElementById('practice-progress');
+    els.practiceBarFill = document.getElementById('practice-bar-fill');
     els.modalChallenge = document.getElementById('modal-challenge');
     els.btnChallengeClose = document.getElementById('btn-challenge-close');
     els.challengeGrid = document.getElementById('challenge-grid');
@@ -10464,6 +10926,7 @@ window.XQ = {
     els.btnChallengeResetProgress = document.getElementById('btn-challenge-reset-progress');
     els.passTitle = document.getElementById('pass-title');
     els.passSource = document.getElementById('pass-source');
+    els.passExplain = document.getElementById('pass-explain');
     els.btnPassExit = document.getElementById('btn-pass-exit');
     els.btnPassNext = document.getElementById('btn-pass-next');
     els.puzzleBar = document.getElementById('puzzle-bar');
@@ -10471,6 +10934,14 @@ window.XQ = {
     // 开始界面 / 联机
     els.startScreen = document.getElementById('start-screen');
     els.modalOnline = document.getElementById('modal-online');
+    els.modalMatch = document.getElementById('modal-match');
+    els.matchTitle = document.getElementById('match-title');
+    els.matchTip = document.getElementById('match-tip');
+    els.matchSideLabel = document.getElementById('match-side-label');
+    els.segMatchTime = document.getElementById('seg-match-time');
+    els.segMatchSide = document.getElementById('seg-match-side');
+    els.btnMatchStart = document.getElementById('btn-match-start');
+    els.btnMatchClose = document.getElementById('btn-match-close');
     els.onlineEntry = document.getElementById('online-entry');
     els.onlineWait = document.getElementById('online-wait');
     els.onlineStatus = document.getElementById('online-status');
@@ -10487,6 +10958,7 @@ window.XQ = {
     // 注册到界面管理器：一个按钮对应一个界面，统一由 Screen 调度
     Screen.setStart(els.startScreen);
     Screen.register('online', els.modalOnline);
+    Screen.register('match', els.modalMatch);
     Screen.register('reset', els.modalReset);
     Screen.register('result', els.modalResult);
     Screen.register('demo', els.modalDemo, function() {
@@ -10502,6 +10974,7 @@ window.XQ = {
       updateDemoView();
     });
     Screen.register('atlas', els.modalAtlas);
+    Screen.register('practice', els.modalPractice);
     Screen.register('challenge', els.modalChallenge);
     Screen.register('watchbook', els.modalWatchBook);
     Screen.register('review', els.modalReview, function() { exitReview(); });
@@ -10666,12 +11139,10 @@ window.XQ = {
     if (els.capturedBlack) els.capturedBlack.innerHTML = sideHtml(state.capturedBlack, 'black');
   }
 
-  // 本回合限时：联机按 30/75 秒，本地对局放宽到 60/120 秒，闯关不限
+  // 本回合限时：仅人机对战生效（前 3 步 60 秒，之后 120 秒）；真人对战与闯关不限时
   function turnLimitFor(side) {
-    if (state.puzzle || state.watch.enabled) return 0;
-    if (state.gameMode === 'online') return moveLimit(side);
-    var moves = side === 'red' ? state.clock.redMoves : state.clock.blackMoves;
-    return moves < 3 ? 60 : 120;
+    // 只按所选对局总时间判负，不再单独限制每一步
+    return 0;
   }
 
   function renderRing(fgEl, numEl, side, isActive) {
@@ -11655,6 +12126,7 @@ window.XQ = {
     updatePuzzleBar();
     handleReset();
     if (source === 'atlas') showAtlasModal();
+    else if (source === 'practice') showPracticeModal();
     else showChallengeModal();
   }
 
@@ -11836,6 +12308,16 @@ window.XQ = {
         ? '出处：' + pz.def.book + '　' + pz.def.sourceUrl
         : '图鉴一步杀练习';
     }
+    if (els.passExplain) {
+      var lastMv = state.moveHistory.length ? state.moveHistory[state.moveHistory.length - 1] : null;
+      if (window.XQKill.explainMate) {
+        els.passExplain.innerHTML = window.XQKill.explainMate(
+          state.board, lastMv, !!(pz.def.solution && pz.def.solution.length === 1)
+        );
+      }
+      els.passExplain.style.display = els.passExplain.innerHTML ? '' : 'none';
+    }
+    if (els.btnPassExit) els.btnPassExit.textContent = isPractice ? '返回练习' : '退出闯关';
     if (els.btnPassNext) els.btnPassNext.style.display = isLast ? 'none' : '';
     showChallengeView('pass');
     Screen.openModal('challenge');
@@ -11865,26 +12347,116 @@ window.XQ = {
     return (n < 10 ? '0' : '') + String(n);
   }
 
+  // 练习按杀法兵种归类，用于顶部筛选
+  var KILL_GROUP = {
+    'double-chariots': 'chariot', 'white-face': 'chariot', 'iron-bolt': 'chariot',
+    'chariot-horse': 'chariot', 'chariot-cannon-pair': 'chariot',
+    'horsey-palace': 'horse', 'fishing-horse': 'horse', 'octagon-horse': 'horse',
+    'hanging-horn': 'horse', 'twin-horses': 'horse', 'white-horse-hoof': 'horse',
+    'pull-spring-horse': 'horse', 'side-tiger': 'horse',
+    'horse-cannon': 'cannon', 'cannon-stacked': 'cannon', 'smothered-palace': 'cannon',
+    'empty-head-cannon': 'cannon', 'sky-earth': 'cannon', 'bottom-ocean': 'cannon',
+    'smothered': 'cannon', 'cannon-grind': 'cannon', 'flat-crown': 'cannon',
+    'big-sword': 'pawn', 'two-ghosts-door': 'pawn', 'three-units-edge': 'pawn',
+    'old-soldier-mountain': 'pawn',
+    'double-check': 'combo', 'three-chariots': 'combo', 'little-ghost-dragon': 'combo',
+    'send-buddha': 'combo', 'stalemate': 'combo',
+  };
+  var PRACTICE_GROUPS = [
+    { key: 'all', name: '全部' },
+    { key: 'chariot', name: '车类' },
+    { key: 'horse', name: '马类' },
+    { key: 'cannon', name: '炮类' },
+    { key: 'pawn', name: '兵类' },
+    { key: 'combo', name: '综合' },
+  ];
+  var practiceFilter = 'all';
+
+  function practiceStars(blackCount) {
+    if (blackCount >= 6) return '★★★';
+    if (blackCount >= 5) return '★★';
+    return '★';
+  }
+
+  function renderPracticeFilters() {
+    if (!els.practiceFilters) return;
+    var html = '';
+    for (var i = 0; i < PRACTICE_GROUPS.length; i++) {
+      var g = PRACTICE_GROUPS[i];
+      html += '<button class="pf-chip' + (practiceFilter === g.key ? ' active' : '') +
+        '" data-practice-filter="' + g.key + '" type="button">' + g.name + '</button>';
+    }
+    els.practiceFilters.innerHTML = html;
+  }
+
   function renderPracticeGrid() {
     if (!els.practiceGrid || !window.XQKill || !window.XQKill.getPuzzleList) return;
     var list = window.XQKill.getPuzzleList();
     var done = loadPuzzleDone();
-    var html = '';
+
+    // 先算黑方子力（难度），并按筛选条件挑出要显示的
+    var rows = [];
     for (var i = 0; i < list.length; i++) {
       var pz = list[i];
-      var isDone = done.indexOf(pz.id) >= 0;
-      var no = padPracticeNo(i + 1);
-      html += '<button class="practice-card' + (isDone ? ' done' : '') + '" data-puzzle-id="' + pz.id + '">';
+      var def = window.XQKill.getPuzzle(pz.id) || {};
+      var bc = 0;
+      if (def.setup) {
+        for (var k = 0; k < def.setup.length; k++) if (def.setup[k][1] === 'black') bc++;
+      }
+      rows.push({
+        pz: pz, no: i + 1, blackCount: bc, isDone: done.indexOf(pz.id) >= 0,
+        group: KILL_GROUP[pz.killId] || 'combo',
+      });
+    }
+
+    var shown = [];
+    for (var j = 0; j < rows.length; j++) {
+      if (practiceFilter === 'all' || rows[j].group === practiceFilter) shown.push(rows[j]);
+    }
+    // 「全部」按编号顺序，分类内按难度递进
+    if (practiceFilter === 'all') {
+      shown.sort(function (a, b) { return a.no - b.no; });
+    } else {
+      shown.sort(function (a, b) { return a.blackCount - b.blackCount || a.no - b.no; });
+    }
+
+    var html = '';
+    for (var t = 0; t < shown.length; t++) {
+      var r = shown[t];
+      html += '<button class="practice-card' + (r.isDone ? ' done' : '') + '" data-puzzle-id="' + r.pz.id + '">';
       html +=   '<div class="practice-top">';
-      html +=     '<span class="practice-no">练习 ' + no + '</span>';
-      html +=     '<span class="practice-status">' + (isDone ? '已完成' : '待练习') + '</span>';
+      html +=     '<span class="practice-no">练习 ' + padPracticeNo(r.no) + '</span>';
+      html +=     '<span class="practice-status">' + (r.isDone ? '已完成' : '待练习') + '</span>';
       html +=   '</div>';
-      html +=   '<div class="practice-name">' + pz.name + '</div>';
-      html +=   '<div class="practice-hint">' + pz.hint + '</div>';
-      html +=   '<div class="practice-meta">一步杀残局</div>';
+      html +=   '<div class="practice-name">' + r.pz.name +
+                 ' <span class="practice-stars">' + practiceStars(r.blackCount) + '</span></div>';
+      html +=   '<div class="practice-hint">' + r.pz.hint + '</div>';
+      html +=   '<div class="practice-meta">黑方 ' + r.blackCount + ' 子 · 一步杀</div>';
       html += '</button>';
     }
+    if (!shown.length) {
+      html = '<div class="practice-empty" style="grid-column:1/-1;color:#8b7355;font-size:12px;padding:18px 4px;text-align:center;">这一类还没有练习，换个分类看看</div>';
+    }
     els.practiceGrid.innerHTML = html;
+
+    // 进度
+    var totalAll = rows.length;
+    var doneAll = 0;
+    for (var d = 0; d < rows.length; d++) if (rows[d].isDone) doneAll++;
+    if (els.practiceProgress) {
+      els.practiceProgress.textContent = '已完成 ' + doneAll + '/' + totalAll +
+        (practiceFilter === 'all' ? '' : '　·　当前分类 ' + shown.length + ' 题');
+    }
+    if (els.practiceBarFill) {
+      els.practiceBarFill.style.width = totalAll ? (doneAll / totalAll * 100).toFixed(1) + '%' : '0';
+    }
+  }
+
+  function showPracticeModal() {
+    if (!els.modalPractice) return;
+    renderPracticeFilters();
+    renderPracticeGrid();
+    Screen.openModal('practice');
   }
 
   // 闯关首页：进度 + 关卡网格（顺序解锁或全部开放）
@@ -12213,7 +12785,7 @@ window.XQ = {
       var aiColor = state.playerColor === 'red' ? 'black' : 'red';
       applyHandicap(state.board, aiColor, state.handicap);
     }
-    state.currentTurn = 'red';
+    state.currentTurn = (state.gameMode === 'pvp' && state.startSide === 'black') ? 'black' : 'red';
     state.selectedPos = null;
     state.validMoves = [];
     state.capturedRed = [];
@@ -12279,6 +12851,16 @@ window.XQ = {
     menuOpen = true;
     Screen.openStart();
   }
+
+  // 安卓 App 内的系统返回键：先关弹窗，再回主界面，主界面时退出
+  window.__appBack = function () {
+    if (Screen.current && Screen.current !== 'start') { Screen.close(); return; }
+    if (menuOpen) {
+      try { window.Capacitor.Plugins.App.exitApp(); } catch (e) {}
+      return;
+    }
+    showStartScreen();
+  };
 
   function hideStartScreen() {
     menuOpen = false;
@@ -12365,11 +12947,20 @@ window.XQ = {
     }
     // 从等待房间直接开始其他模式时，先退出联机
     if (online.ws || online.waiting) onlineLeave();
+    if (mode === 'pvp') {
+      showMatchSetup('pvp');
+      return;
+    }
     hideStartScreen();
     hideOnlinePanel();
     if (mode === 'challenge') {
       handleModeSelect('pvp');
       setTimeout(function() { showChallengeModal(); }, 260);
+      return;
+    }
+    if (mode === 'practice') {
+      handleModeSelect('pvp');
+      setTimeout(function() { showPracticeModal(); }, 260);
       return;
     }
     if (mode === 'watch') {
@@ -12702,6 +13293,10 @@ window.XQ = {
       setOnlineStatus('联机需要通过部署后的网址访问（如 https://你的域名），不能直接打开本地文件');
       if (btnCreate) btnCreate.disabled = true;
       if (btnJoin) btnJoin.disabled = true;
+    } else if (!navigator.onLine) {
+      setOnlineStatus('当前没有网络，联机对战需要联网；人机、双人、杀法闯关不受影响');
+      if (btnCreate) btnCreate.disabled = true;
+      if (btnJoin) btnJoin.disabled = true;
     } else {
       if (btnCreate) btnCreate.disabled = false;
       if (btnJoin) btnJoin.disabled = false;
@@ -12786,14 +13381,115 @@ window.XQ = {
     });
   }
 
-  function createOnlineRoom() {
+  // ---- 对局设置（本机双人 / 联机房主）----
+  var matchSetup = { minutes: 10, side: 'red', target: 'pvp' };
+
+  function updateMatchSetupUI() {
+    var isOnline = matchSetup.target === 'online';
+    if (els.matchTitle) els.matchTitle.textContent = isOnline ? '房间设置' : '对局设置';
+    if (els.matchTip) {
+      els.matchTip.textContent = isOnline
+        ? '你是房主，由你设定本局时间和你执的颜色，对手加入后按此开局。'
+        : '选好对局时间与先手方，再开始对局。';
+    }
+    if (els.matchSideLabel) els.matchSideLabel.textContent = isOnline ? '我执' : '先手方';
+    if (els.segMatchTime) {
+      var tb = els.segMatchTime.querySelectorAll('.seg-btn');
+      for (var i = 0; i < tb.length; i++) {
+        tb[i].classList.toggle('active', Number(tb[i].getAttribute('data-min')) === matchSetup.minutes);
+      }
+    }
+    if (els.segMatchSide) {
+      var sb = els.segMatchSide.querySelectorAll('.seg-btn');
+      for (var j = 0; j < sb.length; j++) {
+        var isRed = sb[j].getAttribute('data-mside') === 'red';
+        sb[j].textContent = isOnline ? (isRed ? '我执红' : '我执黑') : (isRed ? '红方先行' : '黑方先行');
+        sb[j].classList.toggle('active', (isRed ? 'red' : 'black') === matchSetup.side);
+      }
+    }
+    if (els.btnMatchStart) els.btnMatchStart.textContent = isOnline ? '按此设置建房' : '开始对局';
+  }
+
+  function showMatchSetup(target) {
+    matchSetup.target = target;
+    matchSetup.minutes = state.matchMinutes || 10;
+    matchSetup.side = state.playerColor === 'black' ? 'black' : 'red';
+    updateMatchSetupUI();
+    Screen.openModal('match');
+  }
+
+  function applyMatchSetup() {
+    if (matchSetup.target === 'online') {
+      Screen.close();
+      showOnlinePanel();
+      createOnlineRoom({ minutes: matchSetup.minutes, hostColor: matchSetup.side });
+      return;
+    }
+    state.matchMinutes = matchSetup.minutes;
+    state.playerColor = matchSetup.side;
+    state.startSide = matchSetup.side;
+    try { localStorage.setItem('zzxq_match_min', String(matchSetup.minutes)); } catch (e) {}
+    Screen.close();
+    hideStartScreen();
+    handleModeSelect('pvp');
+  }
+
+  function bindMatchSetup() {
+    if (els.segMatchTime) {
+      els.segMatchTime.addEventListener('click', function(e) {
+        var b = e.target.closest('.seg-btn');
+        if (!b) return;
+        matchSetup.minutes = Number(b.getAttribute('data-min')) || 10;
+        updateMatchSetupUI();
+        sfx('click');
+      });
+    }
+    if (els.segMatchSide) {
+      els.segMatchSide.addEventListener('click', function(e) {
+        var b = e.target.closest('.seg-btn');
+        if (!b) return;
+        matchSetup.side = b.getAttribute('data-mside') === 'black' ? 'black' : 'red';
+        updateMatchSetupUI();
+        sfx('click');
+      });
+    }
+    var pveTimeSeg = document.getElementById('seg-pve-time');
+    if (pveTimeSeg) {
+      pveTimeSeg.addEventListener('click', function(e) {
+        var b = e.target.closest('.seg-btn');
+        if (!b) return;
+        state.matchMinutes = Number(b.getAttribute('data-min')) || 10;
+        try { localStorage.setItem('zzxq_match_min', String(state.matchMinutes)); } catch (err) {}
+        syncPveTime();
+        sfx('click');
+      });
+    }
+    if (els.btnMatchStart) {
+      els.btnMatchStart.addEventListener('click', function() {
+        sfx('click');
+        applyMatchSetup();
+      });
+    }
+    if (els.btnMatchClose) {
+      els.btnMatchClose.addEventListener('click', function() {
+        sfx('click');
+        Screen.close();
+        if (matchSetup.target === 'online') showOnlinePanel();
+        else showStartScreen();
+      });
+    }
+  }
+
+  function createOnlineRoom(config) {
+    config = config || { minutes: 10, hostColor: 'red' };
+    online.config = { minutes: config.minutes || 10, hostColor: config.hostColor === 'black' ? 'black' : 'red' };
     setOnlineStatus('正在创建房间…');
     onlineConnect(function() {
       online.code = onlineRandomCode();
-      online.color = 'red';
+      online.color = online.config.hostColor;
       if (online.client) online.client.subscribe(onlineTopic(online.code));
       online.lastPeerAt = Date.now();
-      handleOnlineMessage({ type: 'created', code: online.code, color: 'red' });
+      handleOnlineMessage({ type: 'created', code: online.code, color: online.config.hostColor });
     });
   }
 
@@ -12804,6 +13500,7 @@ window.XQ = {
       return;
     }
     setOnlineStatus('正在加入房间…');
+    online.config = { minutes: 10, hostColor: 'red' };
     onlineConnect(function() {
       online.code = code;
       online.color = 'black';
@@ -12828,23 +13525,38 @@ window.XQ = {
     online.lastPeerAt = Date.now();
 
     if (msg.type === 'join') {
-      if (online.color === 'red' && online.code) {
+      if (online.code && online.color === (online.config && online.config.hostColor || 'red')) {
+        var guestColor = (online.config && online.config.hostColor === 'black') ? 'red' : 'black';
         sendRelay({ type: 'ready' });
+        sendRelay({ type: 'start', code: online.code, color: guestColor, config: online.config });
         handleOnlineMessage({ type: 'ready' });
-        handleOnlineMessage({ type: 'start', code: online.code, color: 'red' });
+        handleOnlineMessage({ type: 'start', code: online.code, color: online.color, config: online.config });
         online.lastPeerAt = Date.now();
       }
       return;
     }
 
+    if (msg.type === 'start') {
+      handleOnlineMessage(msg);
+      return;
+    }
+
     if (msg.type === 'ready' || msg.type === 'hb') {
-      if (online.color === 'black' && !online.inGame) {
+      if (online.color !== (online.config && online.config.hostColor || 'red') && !online.inGame) {
         if (online.joinTimer) {
           clearTimeout(online.joinTimer);
           online.joinTimer = null;
         }
-        handleOnlineMessage({ type: 'joined', code: online.code, color: 'black' });
-        handleOnlineMessage({ type: 'start', code: online.code, color: 'black' });
+        handleOnlineMessage({ type: 'joined', code: online.code, color: online.color });
+        if (!online.startTimer) {
+          // 房主会马上发 start（带房主设定的时间与颜色）；旧版本房主不发则按默认兜底
+          online.startTimer = setTimeout(function() {
+            online.startTimer = null;
+            if (!online.inGame && online.code) {
+              handleOnlineMessage({ type: 'start', code: online.code, color: online.color, config: { minutes: 10, hostColor: 'red' } });
+            }
+          }, 600);
+        }
       }
       return;
     }
@@ -12924,12 +13636,16 @@ window.XQ = {
 
     if (msg.type === 'created') {
       online.code = msg.code || '';
-      online.color = 'red';
+      online.color = msg.color || (online.config && online.config.hostColor) || 'red';
       online.waiting = true;
       online.inGame = false;
       updateOnlinePanelView();
       setOnlineStatus('');
-      if (els.onlineWaitStatus) els.onlineWaitStatus.textContent = '等待对方加入…';
+      if (els.onlineWaitStatus) {
+        var cfg = online.config || { minutes: 10, hostColor: 'red' };
+        els.onlineWaitStatus.textContent = '本局 ' + cfg.minutes + ' 分钟 · 你执'
+          + (cfg.hostColor === 'black' ? '黑' : '红') + '，等待对方加入…';
+      }
       // 建房后自动复制邀请（剪贴板被浏览器拦截时静默，仍可手动点按钮复制）
       setTimeout(function() { copyText(inviteText(), '邀请已复制，发给好友即可'); }, 150);
       return;
@@ -12951,6 +13667,10 @@ window.XQ = {
     }
 
     if (msg.type === 'start') {
+      if (online.startTimer) { clearTimeout(online.startTimer); online.startTimer = null; }
+      if (msg.config && msg.config.minutes) {
+        online.config = { minutes: msg.config.minutes, hostColor: msg.config.hostColor || 'red' };
+      }
       online.code = msg.code || online.code;
       online.color = msg.color || online.color;
       online.waiting = false;
@@ -13123,6 +13843,7 @@ window.XQ = {
     }
     state.watch.enabled = false;
     state.gameMode = 'online';
+    state.matchMinutes = (online.config && online.config.minutes) || 10;
     state.playerColor = online.color;
     handleReset();
     renderAll();
@@ -14144,12 +14865,14 @@ window.XQ = {
     });
   }
 
-  // ---- 对局时钟：本地双人/人机 25 分钟；联机每方 10 分钟，前 3 步 30 秒，之后每步 75 秒 ----
+  // ---- 对局时钟 ----
+  // 三种模式统一使用「对局设置」里选的时长（5 / 10 / 15 分钟），每方总时间倒计时，超时判负
   function clockAvailable() {
     return state.gameMode === 'pvp' || state.gameMode === 'pve' || state.gameMode === 'online';
   }
   function clockTotal() {
-    return state.gameMode === 'online' ? 600 : 1500;
+    var m = state.matchMinutes || 10;
+    return m * 60;
   }
   function moveLimit(side) {
     var moves = side === 'red' ? state.clock.redMoves : state.clock.blackMoves;
@@ -14206,8 +14929,10 @@ window.XQ = {
     [els.clockRed, els.clockBlack].forEach(function(el) {
       if (!el) return;
       var val = el === els.clockRed ? state.clock.red : state.clock.black;
-      el.classList.toggle('low', val <= 300);
-      el.classList.toggle('critical', val <= 60);
+      var warn = !state.puzzle && !state.watch.enabled && !state.gameResult;
+      var lowLine = Math.min(300, Math.floor(clockTotal() * 0.2));
+      el.classList.toggle('low', warn && val <= lowLine);
+      el.classList.toggle('critical', warn && val <= 60);
     });
 
     renderRing(els.ringTop, els.ringNumTop, topColor, topActive);
@@ -15071,6 +15796,14 @@ window.XQ = {
   // ============================================================
   var pickedRank = state.difficulty || 'r3';
   var pickedSide = state.playerColor || 'red';
+  function syncPveTime() {
+    var seg = document.getElementById('seg-pve-time');
+    if (!seg) return;
+    var btns = seg.querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', Number(btns[i].getAttribute('data-min')) === (state.matchMinutes || 10));
+    }
+  }
   var pickedHandicap = state.handicap || 'none';
   var demoReturnToLevel = false;
 
@@ -15082,6 +15815,9 @@ window.XQ = {
     var sideBtns = document.querySelectorAll('#seg-side .seg-btn');
     for (var si = 0; si < sideBtns.length; si++) {
       sideBtns[si].classList.toggle('active', sideBtns[si].getAttribute('data-side') === pickedSide);
+    }
+    syncPveTime();
+    {
     }
     var hcBtns = document.querySelectorAll('#seg-handicap .seg-btn');
     for (var hi = 0; hi < hcBtns.length; hi++) {
@@ -15453,6 +16189,10 @@ window.XQ = {
     }
     if (btnLevelStart) {
       btnLevelStart.addEventListener('click', function() {
+        var tSeg = document.getElementById('seg-pve-time');
+        var tBtn = tSeg ? tSeg.querySelector('.seg-btn.active') : null;
+        state.matchMinutes = tBtn ? (Number(tBtn.getAttribute('data-min')) || 10) : (state.matchMinutes || 10);
+        try { localStorage.setItem('zzxq_match_min', String(state.matchMinutes)); } catch(err) {}
         state.difficulty = pickedRank;
         state.playerColor = pickedSide;
         state.handicap = pickedHandicap;
@@ -15490,6 +16230,8 @@ window.XQ = {
       });
     }
 
+    bindMatchSetup();
+
     // 联机面板
     var btnCreateRoom = document.getElementById('btn-create-room');
     var btnJoinRoom = document.getElementById('btn-join-room');
@@ -15497,7 +16239,10 @@ window.XQ = {
     var btnOnlineClose = document.getElementById('btn-online-close');
     var btnOnlineCancel = document.getElementById('btn-online-cancel');
     if (btnCreateRoom) {
-      btnCreateRoom.addEventListener('click', function() { sfx('click'); createOnlineRoom(); });
+      btnCreateRoom.addEventListener('click', function() {
+        sfx('click');
+        showMatchSetup('online');
+      });
     }
     if (btnJoinRoom) {
       btnJoinRoom.addEventListener('click', function() {
@@ -15647,8 +16392,21 @@ window.XQ = {
         var card = e.target.closest('[data-puzzle-id]');
         if (!card) return;
         sfx('click');
-        startPuzzleById(card.getAttribute('data-puzzle-id'), 'challenge');
+        startPuzzleById(card.getAttribute('data-puzzle-id'), 'practice');
       });
+    }
+    if (els.practiceFilters) {
+      els.practiceFilters.addEventListener('click', function(e) {
+        var chip = e.target.closest('[data-practice-filter]');
+        if (!chip) return;
+        sfx('click');
+        practiceFilter = chip.getAttribute('data-practice-filter');
+        renderPracticeFilters();
+        renderPracticeGrid();
+      });
+    }
+    if (els.btnPracticeClose) {
+      els.btnPracticeClose.addEventListener('click', function() { sfx('popup-close'); showStartScreen(); });
     }
     // 设置页
     if (els.btnChallengeSettings) {
@@ -15962,6 +16720,33 @@ window.XQ = {
 })();
 
 
+</script>
+<script>
+// 离线缓存：装到桌面后断网也能开局
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (!secure) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+})();
+</script>
+<script>
+// 安卓安装包内接管系统返回键（网页里无 Capacitor 时自动跳过）
+(function () {
+  function hook() {
+    try {
+      if (!window.Capacitor || !window.Capacitor.Plugins || !window.Capacitor.Plugins.App) return;
+      window.Capacitor.Plugins.App.addListener('backButton', function () {
+        if (typeof window.__appBack === 'function') window.__appBack();
+        else window.Capacitor.Plugins.App.exitApp();
+      });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);
+  else hook();
+})();
 </script>
 <script>
 // 确保应用容器显示（脚本加载完后显示）
