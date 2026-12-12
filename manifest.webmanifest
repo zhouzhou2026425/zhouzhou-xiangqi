@@ -1,0 +1,16 @@
+{
+  "name": "周周象棋",
+  "short_name": "周周象棋",
+  "description": "中国象棋对弈：联机对战、人机对战、本机双人、杀法闯关与棋谱。",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "./",
+  "scope": "./",
+  "theme_color": "#8b1a1a",
+  "background_color": "#f5efe0",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
