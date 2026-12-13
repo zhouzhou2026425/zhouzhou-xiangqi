@@ -2561,12 +2561,14 @@ body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscrol
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(24px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));
+  height: 100vh;
+  height: 100dvh;
   background:
     radial-gradient(circle at 50% 0%, rgba(255, 252, 240, 0.95), rgba(245, 239, 224, 0) 62%),
     repeating-linear-gradient(45deg, rgba(139, 26, 26, 0.025) 0 2px, transparent 2px 12px),
     linear-gradient(160deg, #f8f2e2 0%, #efe3c8 55%, #e8d9b8 100%);
-  overflow-y: auto;
+  overflow: hidden;
   animation: screenFadeIn 0.1s linear;
 }
 #start-screen.hidden { display: none; }
@@ -2580,11 +2582,125 @@ body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscrol
   width: 100%;
   max-width: 420px;
   margin: auto;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  gap: clamp(8px, 1.6vh, 14px);
 }
+
+/* ---- 大厅：主 CTA ---- */
+.start-hero {
+  width: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(12px, 2.2vh, 18px) 14px;
+  border: 1px solid #8b1a1a;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #a82828, #7d1414);
+  color: #fdf3dd;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(107, 20, 20, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  touch-action: manipulation;
+}
+.start-hero:active { transform: scale(0.985); box-shadow: 0 3px 10px rgba(107, 20, 20, 0.3); }
+.start-hero .sh-icon {
+  flex: 0 0 auto;
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 246, 226, 0.16);
+  border: 1px solid rgba(255, 246, 226, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 23px; font-weight: 700;
+}
+.start-hero .sh-texts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.start-hero .sh-name {
+  font-size: clamp(17px, 2.6vh, 21px);
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.start-hero .sh-desc {
+  font-size: 11px;
+  color: rgba(255, 243, 221, 0.78);
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.start-hero .sh-go {
+  flex: 0 0 auto;
+  font-size: 22px;
+  opacity: 0.7;
+}
+
+/* ---- 大厅：2×2 宫格 ---- */
+.start-grid {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: clamp(240px, 34vh, 320px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(6px, 1.2vh, 10px);
+}
+.start-grid .start-mode {
+  min-height: 0;
+  height: 100%;
+  padding: 8px 6px;
+  gap: 4px;
+  border-radius: 16px;
+  justify-content: center;
+}
+.start-grid .sm-icon {
+  width: 30px; height: 30px;
+  font-size: 15px;
+}
+.start-grid .sm-name { font-size: clamp(13px, 1.9vh, 15.5px); }
+.start-grid .sm-desc { font-size: 10px; }
+
+/* ---- 大厅：底部工具条 ---- */
+.start-chips {
+  width: 100%;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.start-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: clamp(38px, 5.2vh, 46px);
+  padding: 0 4px;
+  border: 1px solid #cdb489;
+  border-radius: 10px;
+  background: rgba(255, 250, 238, 0.8);
+  color: #6d4f27;
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(90, 61, 26, 0.1);
+  touch-action: manipulation;
+  white-space: nowrap;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+.start-chip span {
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8b1a1a;
+}
+.start-chip:active { background: #efe2c4; transform: scale(0.96); }
+.start-chip-install { color: #8b1a1a; }
 
 .start-brand { text-align: center; }
 
@@ -2991,22 +3107,118 @@ body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscrol
 .fr-btn.primary { background: linear-gradient(180deg, #a82828, #8d1d1d); border-color: #6b1414; color: #fff8ee; }
 .fr-btn.danger { color: #a82828; border-color: #d9b0ad; }
 .fr-empty { padding: 30px 10px; text-align: center; font-size: 12px; color: #a58d66; line-height: 1.8; }
+.fr-big { display: block; margin: 0 auto 12px; padding: 9px 22px; font-size: 12.5px; }
+.fr-copy {
+  margin-left: 8px;
+  padding: 2px 9px;
+  border: 1px solid #d3b98c;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: #8b1a1a;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.lobby-uid {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(139, 26, 26, 0.08);
+  border: 1px solid rgba(139, 26, 26, 0.22);
+  color: #8b1a1a;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+.lobby-card { position: relative; }
+.lobby-dot {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #c62828;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(160, 30, 30, 0.4);
+}
 .add-row { display: flex; gap: 8px; margin: 8px 0 12px; }
 .add-row .acc-input { flex: 1; }
+.zz-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 86px;
+  transform: translate(-50%, 12px);
+  max-width: 78vw;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(45, 28, 14, 0.92);
+  color: #fff6e6;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 9999;
+}
+.zz-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .friends-foot { margin-top: 8px; font-size: 10.5px; color: #a58d66; line-height: 1.7; }
 
 /* 匹配中 */
 .matching-modal {
-  width: 300px;
-  max-width: 86vw;
-  padding: 26px 20px 20px;
+  width: 316px;
+  max-width: 88vw;
+  padding: 24px 20px 18px;
   text-align: center;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 250, 235, 0.9), rgba(250, 240, 218, 0) 60%),
+    linear-gradient(180deg, #fffcf4, #f7edd8);
+  box-shadow: 0 18px 42px rgba(70, 45, 18, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.mm-stage {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  margin: 2px auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mm-stage::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 40, 40, 0.10), rgba(168, 40, 40, 0) 70%);
+  animation: mmPulse 2.2s ease-in-out infinite;
+}
+@keyframes mmPulse {
+  0%, 100% { transform: scale(0.86); opacity: 0.55; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+.mm-core {
+  position: relative;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #b02f2f, #7d1414);
+  color: #fbeccd;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 44px;
+  box-shadow: 0 4px 12px rgba(125, 20, 20, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .mm-ring {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 14px;
+  position: absolute;
+  inset: 0;
 }
 .mm-ring i {
   position: absolute;
@@ -3016,36 +3228,45 @@ body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscrol
   border-radius: 50%;
   animation: mmSpin 1.5s linear infinite;
 }
-.mm-ring i:nth-child(2) { inset: 7px; animation-duration: 1.9s; animation-direction: reverse; border-top-color: #c8963f; }
-.mm-ring i:nth-child(3) { inset: 14px; animation-duration: 2.3s; border-top-color: #a82828; opacity: 0.6; }
+.mm-ring i:nth-child(2) { inset: 9px; animation-duration: 1.9s; animation-direction: reverse; border-top-color: #c8963f; }
+.mm-ring i:nth-child(3) { inset: 18px; animation-duration: 2.3s; border-top-color: #a82828; opacity: 0.6; }
 @keyframes mmSpin { to { transform: rotate(360deg); } }
-.mm-title { font-size: 17px; font-weight: 700; color: #7d1414; letter-spacing: 1px; }
+.mm-title { font-size: 18px; font-weight: 700; color: #7d1414; letter-spacing: 1.5px; }
 .mm-sub {
   margin-top: 6px;
   font-size: 12px;
   color: #8a7050;
   min-height: 18px;
 }
-.mm-meta {
-  margin-top: 10px;
-  font-size: 12px;
-  color: #9a7a4a;
+.mm-chips {
+  margin-top: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
-.mm-dot { color: #c2a97f; }
-.mm-hint {
-  margin: 12px 0 14px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: #f8f0dd;
-  border: 1px dashed #d9c095;
-  font-size: 11px;
-  line-height: 1.6;
+.mm-chip {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 250, 238, 0.9);
+  border: 1px solid #e2cba4;
   color: #8a7050;
+  font-size: 11.5px;
+  line-height: 22px;
+  white-space: nowrap;
 }
+.mm-chip b { color: #8b1a1a; font-size: 12.5px; margin-right: 2px; }
+.mm-chip-side { color: #8b1a1a; border-color: #d9b98c; background: #fff6e6; font-weight: 700; }
+.mm-rule {
+  margin: 12px 0 14px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #9a7a4a;
+}
+.mm-actions { display: flex; flex-direction: column; gap: 8px; }
+.mm-actions .btn { width: 100%; }
 
 .start-mode-wide {
   grid-column: 1 / -1;
@@ -3943,11 +4164,13 @@ html, body {
     </div>
 
     <div class="lobby-card" id="lobby-card" role="button" tabindex="0">
+      <i class="lobby-dot" id="lobby-dot" style="display:none;">0</i>
       <div class="lobby-avatar">周</div>
       <div class="lobby-main">
         <div class="lobby-row1">
           <span class="lobby-nick" id="lobby-nick">周周棋友</span>
           <span class="lobby-rank" id="lobby-rank">新手</span>
+          <span class="lobby-uid" id="lobby-uid" style="display:none;">------</span>
         </div>
         <div class="lobby-row2">
           <span><b id="lobby-points">0</b> 积分</span>
@@ -3960,72 +4183,58 @@ html, body {
       </div>
     </div>
 
-    <div class="lobby-sec">开始对局</div>
+    <button class="start-hero" data-start-mode="match" type="button">
+      <span class="sh-icon">匹</span>
+      <span class="sh-texts">
+        <span class="sh-name">快速匹配</span>
+        <span class="sh-desc" id="sh-desc">真人 5 分钟快棋 · 等不到自动排电脑</span>
+      </span>
+      <span class="sh-go">›</span>
+    </button>
 
-    <div class="start-modes start-main">
-      <button class="start-mode main-mode start-mode-wide start-mode-match" data-start-mode="match">
-        <span class="sm-badge">在线匹配</span>
-        <span class="sm-icon">匹</span>
-        <span class="sm-texts">
-          <span class="sm-name">快速匹配</span>
-          <span class="sm-desc">随机找一位真人开一局，时间和颜色听房主的</span>
-        </span>
-        <span class="mm-go">›</span>
-      </button>
-      <button class="start-mode main-mode" data-start-mode="pve">
+    <div class="start-grid">
+      <button class="start-mode" data-start-mode="pve" type="button">
         <span class="sm-icon">AI</span>
         <span class="sm-texts">
           <span class="sm-name">AI 对战</span>
-          <span class="sm-desc">选择难度，和电脑练习对局</span>
+          <span class="sm-desc">选难度练一局</span>
         </span>
       </button>
-      <button class="start-mode main-mode start-mode-online" data-start-mode="online">
-        <span class="sm-badge">邀请开战</span>
-        <span class="sm-icon">联</span>
+      <button class="start-mode" data-start-mode="challenge" type="button">
+        <span class="sm-icon">关</span>
         <span class="sm-texts">
-          <span class="sm-name">好友约战</span>
-          <span class="sm-desc">建房发链接，或输房号加入</span>
+          <span class="sm-name">杀法闯关</span>
+          <span class="sm-desc">28 关逐步解</span>
         </span>
       </button>
-    </div>
-
-    <div class="lobby-sec">棋艺修炼</div>
-
-    <div class="start-tools">
-      <button class="start-tool" data-start-mode="pvp">
-        <span class="st-icon">双</span>
-        <span class="st-name">本机双人</span>
-      </button>
-      <button class="start-tool" data-start-mode="watch">
-        <span class="st-icon">观</span>
-        <span class="st-name">名局观战</span>
-      </button>
-      <button class="start-tool" data-start-mode="atlas">
-        <span class="st-icon st-icon-svg" aria-hidden="true">
+      <button class="start-mode" data-start-mode="atlas" type="button">
+        <span class="sm-icon st-icon-svg" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <rect x="3.5" y="4" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
             <path d="M3.5 10.5h17M9.2 4v15.5M14.8 4v15.5" stroke="currentColor" stroke-width="1.15"/>
             <circle cx="12" cy="7.3" r="1.5" fill="currentColor"/>
-            <path d="M7.5 19.5l1.6 1.4M16.5 19.5l-1.6 1.4" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="st-name">杀法&布局</span>
+        <span class="sm-texts">
+          <span class="sm-name">杀法&布局</span>
+          <span class="sm-desc">棋谱与图鉴</span>
+        </span>
       </button>
-      <button class="start-tool" data-start-mode="challenge">
-        <span class="st-icon">关</span>
-        <span class="st-name">杀法闯关</span>
-      </button>
-      <button class="start-tool" data-start-mode="practice">
-        <span class="st-icon">练</span>
-        <span class="st-name">图鉴练习</span>
-      </button>
-      <button class="start-tool" data-start-mode="settings">
-        <span class="st-icon">设</span>
-        <span class="st-name">设置</span>
+      <button class="start-mode" data-start-mode="practice" type="button">
+        <span class="sm-icon">练</span>
+        <span class="sm-texts">
+          <span class="sm-name">图鉴练习</span>
+          <span class="sm-desc">照着谱子摆</span>
+        </span>
       </button>
     </div>
-    <button class="start-install" id="btn-install-tip" type="button">＋ 添加到桌面</button>
-    <div class="start-foot">无需登录 · 打开即玩</div>
+
+    <div class="start-chips">
+      <button class="start-chip" data-start-mode="pvp" type="button"><span>双</span>本机双人</button>
+      <button class="start-chip" data-start-mode="watch" type="button"><span>观</span>名局观战</button>
+      <button class="start-chip" data-start-mode="settings" type="button"><span>设</span>设置</button>
+      <button class="start-chip start-chip-install" id="btn-install-tip" type="button"><span>＋</span>加桌面</button>
+    </div>
   </div>
 </div>
 
@@ -4274,7 +4483,7 @@ html, body {
       <h2>好友</h2>
       <button class="btn-close" id="btn-fr-close" aria-label="关闭">×</button>
     </div>
-    <div class="acc-uid" id="fr-my-id">我的玩家 ID：<b id="fr-uid">----</b></div>
+    <div class="acc-uid" id="fr-my-id">我的玩家 ID：<b id="fr-uid">----</b><button class="fr-copy" id="fr-copy-id">复制</button></div>
     <div class="friends-tabs">
       <button class="ftab active" data-ftab="list">好友 <span id="fr-count">0</span></button>
       <button class="ftab" data-ftab="req">申请<span class="fdot" id="fr-req-dot" style="display:none;">0</span></button>
@@ -4290,17 +4499,22 @@ html, body {
      ============================================================ -->
 <div class="modal-overlay" id="modal-matching">
   <div class="modal matching-modal">
-    <div class="mm-ring"><i></i><i></i><i></i></div>
-    <div class="mm-title">正在寻找对手</div>
-    <div class="mm-sub" id="mm-sub">正在连接匹配服务器…</div>
-    <div class="mm-meta">
-      <span id="mm-online">在线 -- 人</span>
-      <span class="mm-dot">·</span>
-      <span id="mm-wait">已等待 0 秒</span>
+    <div class="mm-stage">
+      <div class="mm-ring"><i></i><i></i><i></i></div>
+      <div class="mm-core" id="mm-core">匹</div>
     </div>
-    <div class="mm-hint" id="mm-hint">匹配成功后将按房主设定的时长、你执的颜色开局</div>
-    <button class="btn btn-ghost" id="btn-mm-ai" style="display:none;width:100%;margin-bottom:8px;">先和 AI 下一局</button>
-    <button class="btn" id="btn-mm-cancel" style="width:100%;">取消匹配</button>
+    <div class="mm-title" id="mm-title">正在寻找对手</div>
+    <div class="mm-sub" id="mm-sub">正在连接匹配服务器…</div>
+    <div class="mm-chips">
+      <span class="mm-chip"><b id="mm-online">0</b> 人在匹配</span>
+      <span class="mm-chip" id="mm-wait">0 秒</span>
+      <span class="mm-chip mm-chip-side" id="mm-side">执红</span>
+    </div>
+    <div class="mm-rule" id="mm-hint">真人 5 分钟快棋，等不到就安排电脑棋手</div>
+    <div class="mm-actions">
+      <button class="btn btn-ghost" id="btn-mm-ai" style="display:none;">继续等真人</button>
+      <button class="btn btn-primary" id="btn-mm-cancel">取消匹配</button>
+    </div>
   </div>
 </div>
 
@@ -13504,11 +13718,23 @@ window.XQ = {
     if (loggedIn()) {
       if (nick) nick.textContent = auth.user.nickname;
       if (rank && auth.user.rank) rank.textContent = auth.user.rank;
+      var uidEl = document.getElementById('lobby-uid');
+      if (uidEl) { uidEl.textContent = auth.user.uid; uidEl.style.display = ''; }
       card.setAttribute('data-account', 'in');
     } else {
-      if (nick) nick.textContent = '未登录 · 点击登录';
+      if (nick) nick.textContent = '未登录 · 点此登录 / 注册';
+      var uidEl2 = document.getElementById('lobby-uid');
+      if (uidEl2) uidEl2.style.display = 'none';
       card.setAttribute('data-account', 'out');
+      renderLobbyDot(0);
     }
+  }
+
+  function renderLobbyDot(n) {
+    var dot = document.getElementById('lobby-dot');
+    if (!dot) return;
+    if (n > 0) { dot.textContent = n > 9 ? '9+' : String(n); dot.style.display = ''; }
+    else { dot.style.display = 'none'; }
   }
 
   function openAccountModal(mode) {
@@ -13598,6 +13824,7 @@ window.XQ = {
           showStartScreen();
           renderAccountBits();
           refreshFriends(true);
+          if (!isLogin) showToast('注册好了，你的玩家 ID 是 ' + res.uid + '，点名片可复制给好友');
         }, isLogin ? 400 : 1200);
       })
       .catch(function (e) {
@@ -13615,17 +13842,30 @@ window.XQ = {
     }, 30000);
     auth.pollTimer = setInterval(pollInvites, 8000);
     setTimeout(pollInvites, 1200);
+    // 定时刷新好友/申请，保证名片红点是最新的
+    auth.frTimer = setInterval(function () {
+      if (loggedIn() && !document.hidden) refreshFriends();
+    }, 15000);
+    setTimeout(function () { if (loggedIn()) refreshFriends(); }, 1500);
+    if (!auth.visHooked) {
+      auth.visHooked = true;
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && loggedIn()) { refreshFriends(); pollInvites(); }
+      });
+    }
   }
 
   function stopAuthTimers() {
     if (auth.hbTimer) { clearInterval(auth.hbTimer); auth.hbTimer = null; }
     if (auth.pollTimer) { clearInterval(auth.pollTimer); auth.pollTimer = null; }
+    if (auth.frTimer) { clearInterval(auth.frTimer); auth.frTimer = null; }
   }
 
   // ---- 好友中心 ----
   function openFriendsModal(tab) {
     if (!loggedIn()) { openAccountModal('login'); return; }
-    frTab = tab || 'list';
+    frTab = tab || (frData.incoming.length ? 'req' : 'list');
+    auth.frAutoReq = frTab === 'req';
     renderFriendsTabs();
     var myId = document.getElementById('fr-uid');
     if (myId) myId.textContent = auth.user.uid;
@@ -13656,8 +13896,10 @@ window.XQ = {
         frData.friends = res.friends || [];
         frData.incoming = res.incoming || [];
         frData.outgoing = res.outgoing || [];
+        if (!auth.frAutoReq && frTab === 'list' && frData.incoming.length) { frTab = 'req'; auth.frAutoReq = true; }
         renderFriendsTabs();
-        renderFriendsBody();
+        renderLobbyDot(frData.incoming.length);
+        if (document.getElementById('modal-friends') && document.getElementById('modal-friends').classList.contains('show')) renderFriendsBody();
       })
       .catch(function () {});
   }
@@ -13669,9 +13911,15 @@ window.XQ = {
   function renderFriendsBody() {
     var body = document.getElementById('fr-body');
     if (!body) return;
+    var addRow = '<div class="add-row">'
+      + '<input class="acc-input" id="fr-add-input" maxlength="12" placeholder="输入对方玩家 ID，如 0000002" autocapitalize="characters" autocomplete="off">'
+      + '<button class="fr-btn primary" id="fr-add-btn" style="padding:0 14px;">添加</button>'
+      + '</div>'
+      + '<div class="fr-empty" style="padding:10px;">把你自己的玩家 ID 发给棋友<br>对方在这里输入，就能加你</div>';
     if (frTab === 'list') {
       if (!frData.friends.length) {
-        body.innerHTML = '<div class="fr-empty">还没有好友<br>点「添加」，用对方的玩家 ID 加他</div>';
+        body.innerHTML = '<div class="fr-empty">还没有好友<br>把对方玩家 ID 输进去就能加</div>'
+          + '<button class="fr-btn primary fr-big" data-act="goAdd">去添加好友</button>';
         return;
       }
       body.innerHTML = frData.friends.map(function (f) {
@@ -13714,32 +13962,36 @@ window.XQ = {
       body.innerHTML = rows.length ? rows.join('') : '<div class="fr-empty">暂时没有新的好友申请</div>';
       return;
     }
-    body.innerHTML = '<div class="add-row">'
-      + '<input class="acc-input" id="fr-add-input" maxlength="12" placeholder="输入对方玩家 ID，如 0000002" autocapitalize="characters" autocomplete="off">'
-      + '<button class="fr-btn primary" id="fr-add-btn" style="padding:0 14px;">添加</button>'
-      + '</div>'
-      + '<div class="fr-empty" style="padding:10px;">把上面这串玩家 ID 发给棋友<br>对方在「添加」里输入，就能加你</div>';
+    body.innerHTML = addRow;
   }
 
   function addFriendByUid(uid) {
-    uid = String(uid || '').trim().toUpperCase();
-    if (!uid) return;
+    uid = String(uid || '').replace(/\s+/g, '').toUpperCase();
+    if (!uid) { showToast('请输入对方的玩家 ID'); return; }
+    if (!/^\d{7}$/.test(uid)) { showToast('玩家 ID 是 7 位数字，如 0000002'); return; }
+    if (loggedIn() && auth.user.uid === uid) { showToast('这是你自己的 ID'); return; }
     apiFetch('/api/friends/request', { method: 'POST', body: { uid: uid } })
       .then(function (res) {
         showToast(res.autoAccepted ? '对方也申请过你，已经互为好友' : '申请已发送，等对方同意');
+        var inp = document.getElementById('fr-add-input');
+        if (inp) inp.value = '';
         refreshFriends(true);
       })
       .catch(function (e) { showToast(e.message || '添加失败'); });
   }
 
   function showToast(text) {
-    var el = document.getElementById('fr-foot');
-    if (el) {
-      var old = el.textContent;
-      el.textContent = text;
-      el.style.color = '#8b1a1a';
-      setTimeout(function () { el.textContent = old; el.style.color = ''; }, 2600);
+    var el = document.getElementById('zz-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'zz-toast';
+      el.className = 'zz-toast';
+      document.body.appendChild(el);
     }
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
 
   // ---- 好友约战：建房后把房号发给好友 ----
@@ -13892,6 +14144,7 @@ window.XQ = {
     var drew = !g.winner;
     var delta = 0;
 
+    if (mode === 'online') setLastOnlineResult(drew ? 'draw' : (won ? 'win' : 'loss'));
     if (drew) {
       delta = mode === 'online' ? 4 : 2;
       r.draws += 1;
@@ -14509,8 +14762,55 @@ window.XQ = {
   // ============================================================
   // 快速匹配：房主把房间挂到公共大厅，匹配者随机撞房
   // ============================================================
+  var LS_LAST_ONLINE = 'zzxq_last_online';
+  var MATCH_MINUTES = 5;      // 匹配对战统一时长
+  var MATCH_AI_AFTER = 18;    // 等真人超过这个秒数就安排电脑
+
+  function lastOnlineResult() {
+    try { return localStorage.getItem(LS_LAST_ONLINE) || ''; } catch (e) { return ''; }
+  }
+  function setLastOnlineResult(r) {
+    try { localStorage.setItem(LS_LAST_ONLINE, r); } catch (e) {}
+  }
+  // 上一把赢 → 执黑；上一把输 → 执红；没有战绩（或和棋）→ 随机
+  function wantColor() {
+    var r = lastOnlineResult();
+    if (r === 'win') return 'black';
+    if (r === 'loss') return 'red';
+    return Math.random() < 0.5 ? 'red' : 'black';
+  }
+  function wantColorText() {
+    var r = lastOnlineResult();
+    if (r === 'win') return '上局赢了，这局执黑';
+    if (r === 'loss') return '上局输了，这局执红';
+    return '暂无战绩，颜色随机';
+  }
+  // 电脑棋力跟着自己的段位走，别让新手一上来被虐
+  function aiRankForMe() {
+    var map = ['r2','r2','r3','r3','r4','r4','r5','r5','r6','r6','r7','r7'];
+    var idx = 0;
+    try { idx = rankInfo(ensureRecord().points).idx; } catch (e) { idx = 0; }
+    return map[Math.min(11, Math.max(0, idx))] || 'r3';
+  }
+  // 18 秒没等到真人：直接开一局人机，颜色仍按「上一把结果」的规则来
+  function matchFallbackToAI() {
+    var side = (matchmaking && matchmaking.want) || wantColor();
+    closeMatchRoom();              // 先把挂出去的空桌撤掉，别让别人撞进来
+    stopMatchmaking(true);
+    closeOnlineSocket();           // 匹配用不到连接了，释放掉
+    state.matchMinutes = MATCH_MINUTES;
+    hideStartScreen();
+    handleModeSelect('pve', side, aiRankForMe(), 'none');
+    showToast('暂时没等到真人，先和电脑走一局，你执' + (side === 'red' ? '红' : '黑'));
+  }
+
   var matchmaking = {
     active: false,
+    aiPending: false,
+    aiAt: 0,
+    want: 'red',
+    myCode: '',
+    adTimer: null,
     searching: true,
     startedAt: 0,
     pool: {},
@@ -14540,14 +14840,15 @@ window.XQ = {
     if (msg.id && msg.id === online.clientId) return;
     var now = Date.now();
     if (msg.type === 'hb') {
-      if (msg.id) matchmaking.peers[msg.id] = now;
+      if (msg.id && msg.mm) matchmaking.peers[msg.id] = { t: now };
       return;
     }
     if (msg.type === 'room' && msg.code) {
       matchmaking.pool[msg.code] = {
         code: msg.code,
-        minutes: Number(msg.minutes) || 10,
+        minutes: Number(msg.minutes) || MATCH_MINUTES,
         hostColor: msg.hostColor === 'black' ? 'black' : 'red',
+        want: (msg.want === 'black' || msg.want === 'red') ? msg.want : (msg.hostColor === 'black' ? 'black' : 'red'),
         ts: now
       };
       return;
@@ -14557,14 +14858,15 @@ window.XQ = {
     }
   }
 
+  // 只统计真实心跳，不再编造在线人数
   function matchOnlineCount() {
     var now = Date.now();
     var n = 0;
     for (var k in matchmaking.peers) {
-      if (now - matchmaking.peers[k] < 15000) n++;
+      if (now - matchmaking.peers[k].t < 15000) n++;
       else delete matchmaking.peers[k];
     }
-    return n + matchmaking.baseOnline;
+    return n + (matchmaking.active ? 1 : 0);
   }
 
   function updateMatchTick() {
@@ -14573,38 +14875,101 @@ window.XQ = {
     var elW = document.getElementById('mm-wait');
     var elO = document.getElementById('mm-online');
     var hint = document.getElementById('mm-hint');
-    if (elW) elW.textContent = '已等待 ' + sec + ' 秒';
-    if (elO) elO.textContent = '在线 ' + matchOnlineCount() + ' 人';
-    if (sec >= 22) {
-      var aiBtn = document.getElementById('btn-mm-ai');
+    if (elW) elW.textContent = sec + ' 秒';
+    if (elO) elO.textContent = String(matchOnlineCount());
+    var sideEl = document.getElementById('mm-side');
+    if (sideEl) sideEl.textContent = '你执' + (matchmaking.want === 'red' ? '红' : '黑');
+    var aiBtn = document.getElementById('btn-mm-ai');
+    if (sec >= MATCH_AI_AFTER && !matchmaking.aiPending) {
+      matchmaking.aiPending = true;
+      matchmaking.aiAt = Date.now() + 3000;
       if (aiBtn) aiBtn.style.display = '';
-      if (hint) hint.textContent = '暂时没等到真人。可以先和 AI 下一局，随时回来再匹配。';
-    } else if (sec >= 12) {
-      if (hint) hint.textContent = '正在从在线房间里挑一桌…稍等片刻';
+    }
+    if (matchmaking.aiPending) {
+      var left = Math.ceil((matchmaking.aiAt - Date.now()) / 1000);
+      var tEl = document.getElementById('mm-title');
+      if (tEl) tEl.textContent = '马上开局 · 电脑棋手';
+      var sEl = document.getElementById('mm-sub');
+      if (sEl) sEl.textContent = '没等到真人，先和电脑走一局';
+      if (left > 0) {
+        if (hint) hint.textContent = left + ' 秒后自动安排电脑棋手';
+      } else {
+        matchFallbackToAI();
+      }
+      return;
+    }
+    if (sec >= 12) {
+      if (hint) hint.textContent = '再等等，很快就安排电脑棋手';
+    }
+  }
+
+  function publishMyRoom() {
+    if (!matchmaking.active || !matchmaking.myCode) return;
+    publishLobby({
+      type: 'room',
+      code: matchmaking.myCode,
+      minutes: MATCH_MINUTES,
+      hostColor: matchmaking.want,
+      want: matchmaking.want,
+      id: online.clientId,
+      mm: 1
+    });
+  }
+
+  function openMatchRoom() {
+    if (!online.client || !matchmaking.active) return;
+    if (matchmaking.myCode && online.code === matchmaking.myCode) return;
+    var code = onlineRandomCode();
+    matchmaking.myCode = code;
+    online.code = code;
+    online.color = matchmaking.want;
+    online.config = { minutes: MATCH_MINUTES, hostColor: matchmaking.want };
+    online.waiting = true;
+    online.inGame = false;
+    try { online.client.subscribe(onlineTopic(code)); } catch (e) {}
+    publishMyRoom();
+    if (matchmaking.adTimer) clearInterval(matchmaking.adTimer);
+    matchmaking.adTimer = setInterval(publishMyRoom, 5000);
+  }
+
+  // keepRoom=true：这桌留着自己用（已经开局），只撤广告
+  function closeMatchRoom(keepRoom) {
+    if (matchmaking.adTimer) { clearInterval(matchmaking.adTimer); matchmaking.adTimer = null; }
+    if (!matchmaking.myCode) return;
+    publishLobby({ type: 'room-off', code: matchmaking.myCode, id: online.clientId });
+    if (!keepRoom) {
+      if (online.client) { try { online.client.unsubscribe(onlineTopic(matchmaking.myCode)); } catch (e) {} }
+      matchmaking.myCode = '';
     }
   }
 
   function tryMatchOnce() {
     if (!matchmaking.active || !matchmaking.searching || online.inGame) return;
     var now = Date.now();
-    var codes = [];
+    var good = [], any = [];
     for (var c in matchmaking.pool) {
       if (now - matchmaking.pool[c].ts > 45000) { delete matchmaking.pool[c]; continue; }
-      codes.push(c);
+      if (c === matchmaking.myCode) continue;
+      // 颜色互补的优先：对方要红我要黑，正好一人一边
+      if (matchmaking.pool[c].want && matchmaking.pool[c].want !== matchmaking.want) good.push(c);
+      else any.push(c);
     }
-    if (!codes.length) return;
-    matchTryJoin(codes[Math.floor(Math.random() * codes.length)]);
+    var list = good.length ? good : any;
+    if (!list.length) return;
+    matchTryJoin(list[Math.floor(Math.random() * list.length)]);
   }
 
   function matchTryJoin(code) {
     if (!online.client || !matchmaking.active) return;
+    closeMatchRoom();
     matchmaking.searching = false;
     matchmaking.curCode = code;
     online.code = code;
     online.color = 'black';
-    online.config = { minutes: 10, hostColor: 'red' };
+    online.config = { minutes: MATCH_MINUTES, hostColor: 'red' };
     try { online.client.subscribe(onlineTopic(code)); } catch (e) {}
-    sendRelay({ type: 'join' });
+    // 带上自己该执的颜色和统一时长，让房主按这个开局
+    sendRelay({ type: 'join', want: matchmaking.want || 'red', minutes: MATCH_MINUTES });
     var sub = document.getElementById('mm-sub');
     if (sub) sub.textContent = '发现一桌空位，正在入座…';
     if (matchmaking.joinTimer) clearTimeout(matchmaking.joinTimer);
@@ -14616,6 +14981,7 @@ window.XQ = {
       online.code = '';
       matchmaking.curCode = '';
       matchmaking.searching = true;
+      openMatchRoom();
       var s2 = document.getElementById('mm-sub');
       if (s2) s2.textContent = '那桌已经坐满，继续为你找…';
     }, 4500);
@@ -14634,13 +15000,19 @@ window.XQ = {
     matchmaking.peers = {};
     matchmaking.curCode = '';
     matchmaking.startedAt = Date.now();
+    matchmaking.want = wantColor();
+    matchmaking.myCode = '';
+    matchmaking.aiPending = false;
+    matchmaking.aiAt = 0;
     matchmaking.baseOnline = 8 + Math.floor(Math.random() * 9);
 
     var sub = document.getElementById('mm-sub');
     var hint = document.getElementById('mm-hint');
     var aiBtn = document.getElementById('btn-mm-ai');
-    if (sub) sub.textContent = '正在连接匹配服务器…';
-    if (hint) hint.textContent = '匹配成功后将按房主设定的时长、你执的颜色开局';
+    if (sub) sub.textContent = '正在为你找一位真人对手';
+    var tt = document.getElementById('mm-title');
+    if (tt) tt.textContent = '正在寻找对手';
+    if (hint) hint.textContent = wantColorText() + ' · 真人 5 分钟快棋';
     if (aiBtn) aiBtn.style.display = 'none';
     updateMatchTick();
     Screen.openModal('matching');
@@ -14653,21 +15025,24 @@ window.XQ = {
     onlineConnect(function() {
       if (!matchmaking.active) return;
       try { online.client.subscribe(lobbyTopic()); } catch (e) {}
-      publishLobby({ type: 'hb', id: online.clientId });
+      publishLobby({ type: 'hb', id: online.clientId, mm: 1 });
       if (matchmaking.hbTimer) clearInterval(matchmaking.hbTimer);
       matchmaking.hbTimer = setInterval(function() {
-        publishLobby({ type: 'hb', id: online.clientId });
+        publishLobby({ type: 'hb', id: online.clientId, mm: 1 });
       }, 4000);
+      // 自己也挂一桌：两边都在匹配时，才能互相撞上
+      openMatchRoom();
       if (matchmaking.tryTimer) clearInterval(matchmaking.tryTimer);
       matchmaking.tryTimer = setInterval(tryMatchOnce, 2200);
       var s1 = document.getElementById('mm-sub');
-      if (s1) s1.textContent = '正在为你搜索在线对手…';
+      if (s1) s1.textContent = '正在为你找一位真人对手';
       setTimeout(tryMatchOnce, 600);
     });
   }
 
   function stopMatchmaking(keepSocket) {
     if (!matchmaking.active) return;
+    closeMatchRoom(!!keepSocket);
     matchmaking.active = false;
     matchmaking.searching = false;
     if (matchmaking.tickTimer) { clearInterval(matchmaking.tickTimer); matchmaking.tickTimer = null; }
@@ -14724,7 +15099,7 @@ window.XQ = {
     if (card) {
       var openCard = function() {
         sfx('click');
-        if (loggedIn()) openFriendsModal('list');
+        if (loggedIn()) openFriendsModal();
         else openAccountModal('login');
       };
       card.addEventListener('click', openCard);
@@ -14765,12 +15140,19 @@ window.XQ = {
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].addEventListener('click', function() {
         frTab = this.getAttribute('data-ftab') || 'list';
+        auth.frAutoReq = true;
         renderFriendsTabs();
         renderFriendsBody();
         refreshFriends(true);
         sfx('click');
       });
     }
+    var copyId = document.getElementById('fr-copy-id');
+    if (copyId) copyId.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (!loggedIn()) return;
+      copyText(auth.user.uid, '玩家 ID 已复制，发给好友就能加你');
+    });
     var closeFr = document.getElementById('btn-fr-close');
     if (closeFr) closeFr.addEventListener('click', function() {
       sfx('click');
@@ -14786,6 +15168,13 @@ window.XQ = {
         if (b.id === 'fr-add-btn') {
           var inp = document.getElementById('fr-add-input');
           addFriendByUid(inp ? inp.value : '');
+          return;
+        }
+        if (act === 'goAdd') {
+          frTab = 'add';
+          renderFriendsTabs();
+          renderFriendsBody();
+          setTimeout(function () { var i2 = document.getElementById('fr-add-input'); if (i2) i2.focus(); }, 60);
           return;
         }
         if (act === 'invite') { sfx('click'); inviteFriendToGame(b.getAttribute('data-uid'), b.getAttribute('data-nick')); return; }
@@ -14880,6 +15269,16 @@ window.XQ = {
 
     if (msg.type === 'join') {
       if (online.code && online.color === (online.config && online.config.hostColor || 'red')) {
+        // 快速匹配来的对手带了自己的执色（按他上一把的战绩）：房主让位，保证对方拿到想要的颜色
+        if ((msg.want === 'red' || msg.want === 'black') && online.config.hostColor === msg.want) {
+          // 两边想要同一个颜色：一半概率房主让位，避免总是同一个人吃亏
+          if (Math.random() < 0.5) {
+            online.config.hostColor = msg.want === 'red' ? 'black' : 'red';
+            online.color = online.config.hostColor;
+            try { updateOnlinePanelView(); } catch (e) {}
+          }
+        }
+        if (msg.minutes) online.config.minutes = Number(msg.minutes) || online.config.minutes;
         var guestColor = (online.config && online.config.hostColor === 'black') ? 'red' : 'black';
         sendRelay({ type: 'ready' });
         sendRelay({ type: 'start', code: online.code, color: guestColor, config: online.config });
@@ -15395,6 +15794,7 @@ window.XQ = {
   function copyText(text, tip) {
     var ok = function() {
       if (els.onlineWaitStatus) els.onlineWaitStatus.textContent = tip || '链接已复制，发给好友吧';
+      showToast(tip || '链接已复制，发给好友吧');
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(ok).catch(function() {
@@ -17603,8 +18003,15 @@ window.XQ = {
     if (btnMmAi) {
       btnMmAi.addEventListener('click', function() {
         sfx('click');
-        stopMatchmaking();
-        showLevelModal();
+        // 取消自动换人机，再等一轮
+        matchmaking.aiPending = false;
+        matchmaking.aiAt = 0;
+        matchmaking.startedAt = Date.now() - (MATCH_AI_AFTER - 12) * 1000;
+        btnMmAi.style.display = 'none';
+        var hint = document.getElementById('mm-hint');
+        if (hint) hint.textContent = '继续等真人，再等一会儿还没有就排电脑';
+        var t2 = document.getElementById('mm-title');
+        if (t2) t2.textContent = '正在寻找对手';
       });
     }
 
