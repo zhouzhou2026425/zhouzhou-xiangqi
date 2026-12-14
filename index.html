@@ -3168,6 +3168,19 @@ body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscrol
 }
 .zz-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .friends-foot { margin-top: 8px; font-size: 10.5px; color: #a58d66; line-height: 1.7; }
+.fr-logout {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 0;
+  border: 1px solid #e0c8a3;
+  border-radius: 12px;
+  background: rgba(255, 250, 238, 0.9);
+  color: #8b1a1a;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.fr-logout:active { background: #f4e7cd; }
 
 /* 匹配中 */
 .matching-modal {
@@ -4491,6 +4504,7 @@ html, body {
     </div>
     <div class="friends-body" id="fr-body"></div>
     <div class="friends-foot" id="fr-foot">好友与账号保存在服务器上，换手机登录同一账号即可继续。</div>
+    <button class="fr-logout" id="fr-logout" type="button">退出登录</button>
   </div>
 </div>
 
@@ -13639,6 +13653,7 @@ window.XQ = {
         var j = {};
         try { j = JSON.parse(txt || '{}'); } catch (e) { j = {}; }
         if (!r.ok) {
+          if (r.status === 401 && auth.token) clearLocalAuth('账号已失效（可能被删除），请重新登录');
           if (j && j.error) throw new Error(j.error);
           // 403 / 405 / 返回网页：说明这个地址只是个静态网页，没有账号服务器
           throw new Error('这个地址没有账号服务器（线上网页版不支持登录/注册），请先部署后端，再到「服务器」处填写地址');
@@ -13670,6 +13685,19 @@ window.XQ = {
   }
 
   function loggedIn() { return !!(auth.token && auth.user); }
+
+  // 清掉本机登录状态：账号被删、token 过期或主动退出时用
+  function clearLocalAuth(tip) {
+    auth.token = '';
+    auth.user = null;
+    saveAuth();
+    frData.friends = [];
+    frData.incoming = [];
+    frData.outgoing = [];
+    renderLobbyProfile();
+    renderLobbyDot(0);
+    if (tip) showToast(tip);
+  }
 
   function applyAuthUser(u) {
     if (!u) return;
@@ -15145,6 +15173,18 @@ window.XQ = {
         renderFriendsBody();
         refreshFriends(true);
         sfx('click');
+      });
+    }
+    var logoutBtn = document.getElementById('fr-logout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        sfx('click');
+        clearLocalAuth();
+        try { localStorage.removeItem('zzxq_last_online'); } catch (err) {}
+        if (Screen.current === 'friends') Screen.close();
+        showStartScreen();
+        showToast('已退出登录，可重新注册或登录其他账号');
       });
     }
     var copyId = document.getElementById('fr-copy-id');
