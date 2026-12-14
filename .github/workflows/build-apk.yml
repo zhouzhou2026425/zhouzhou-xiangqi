@@ -46,20 +46,38 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
 
+      - name: 安装 ImageMagick（runner 镜像默认没有）
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          convert -version | head -1
+
       - name: 替换图标、启动画面与震动权限
         run: |
           set -e
           RES=app/android/app/src/main/res
+          IM=""
+          if command -v convert >/dev/null 2>&1; then IM=convert
+          elif command -v magick >/dev/null 2>&1; then IM=magick
+          fi
+          echo "图片工具: ${IM:-无（将直接复制原图，系统会自动缩放）}"
           for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             d="${pair%%:*}"; s="${pair##*:}"
-            convert icon-512.png -resize "${s}x${s}" "$RES/mipmap-$d/ic_launcher.png"
-            convert icon-512.png -resize "${s}x${s}" "$RES/mipmap-$d/ic_launcher_round.png"
+            if [ -n "$IM" ]; then
+              $IM icon-512.png -resize "${s}x${s}" "$RES/mipmap-$d/ic_launcher.png"
+              $IM icon-512.png -resize "${s}x${s}" "$RES/mipmap-$d/ic_launcher_round.png"
+            else
+              cp icon-512.png "$RES/mipmap-$d/ic_launcher.png"
+              cp icon-512.png "$RES/mipmap-$d/ic_launcher_round.png"
+            fi
           done
           rm -rf "$RES/mipmap-anydpi-v26"
-          for f in $(find "$RES" -name 'splash.png'); do
-            w=$(identify -format %w "$f"); h=$(identify -format %h "$f")
-            convert -size "${w}x${h}" xc:"#f5efe0" \( icon-512-maskable.png -resize "$((w/3))x$((h/3))" \) -gravity center -composite "$f"
-          done
+          if [ -n "$IM" ]; then
+            for f in $(find "$RES" -name 'splash.png'); do
+              w=$(identify -format %w "$f"); h=$(identify -format %h "$f")
+              $IM -size "${w}x${h}" xc:"#f5efe0" \( icon-512-maskable.png -resize "$((w/3))x$((h/3))" \) -gravity center -composite "$f"
+            done
+          fi
           MANIFEST=app/android/app/src/main/AndroidManifest.xml
           grep -q 'android.permission.VIBRATE' "$MANIFEST" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />#' "$MANIFEST"
 
