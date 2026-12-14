@@ -1,1 +1,93 @@
+name: 打包安卓 APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装 Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: 生成 Capacitor 工程
+        run: |
+          set -e
+          mkdir -p app/www
+          cp index.html manifest.webmanifest sw.js app/www/
+          cp icon-192.png icon-512.png icon-512-maskable.png apple-touch-icon.png app/www/
+          printf '%s' '{"name":"zhouzhou-xiangqi-app","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^7.0.0","@capacitor/android":"^7.0.0","@capacitor/app":"^7.0.0"},"devDependencies":{"@capacitor/cli":"^7.0.0"}}' > app/package.json
+          printf '%s' '{"appId":"com.zhouzhou.xiangqi","appName":"周周象棋","webDir":"www","backgroundColor":"#f5efe0","android":{"allowMixedContent":false,"captureInput":true,"webContentsDebuggingEnabled":false}}' > app/capacitor.config.json
+
+      - name: 安装依赖并生成 Android 工程
+        working-directory: app
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+
+      - name: 替换图标、启动画面与震动权限
+        run: |
+          set -e
+          RES=app/android/app/src/main/res
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d="${pair%%:*}"; s="${pair##*:}"
+            convert icon-512.png -resize "${s}x${s}" "$RES/mipmap-$d/ic_launcher.png"
+            convert icon-512.png -resize "${s}x${s}" "$RES/mipmap-$d/ic_launcher_round.png"
+          done
+          rm -rf "$RES/mipmap-anydpi-v26"
+          for f in $(find "$RES" -name 'splash.png'); do
+            w=$(identify -format %w "$f"); h=$(identify -format %h "$f")
+            convert -size "${w}x${h}" xc:"#f5efe0" \( icon-512-maskable.png -resize "$((w/3))x$((h/3))" \) -gravity center -composite "$f"
+          done
+          MANIFEST=app/android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.VIBRATE' "$MANIFEST" || sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />#' "$MANIFEST"
+
+      - name: 复用固定签名密钥（保证后续版本可覆盖安装）
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: zzxq-debug-keystore-v1
+
+      - name: 编译 Debug APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: 上传到 Actions 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: zhouzhou-xiangqi-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 90
+
+      - name: 发布到 Releases（手机可直接下载 apk）
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: 周周象棋 APK
+          body: 由 GitHub Actions 自动编译，Debug 签名，可直接安装。
+          files: app/android/app/build/outputs/apk/debug/app-debug.apk
+          prerelease: true
+          make_latest: false
