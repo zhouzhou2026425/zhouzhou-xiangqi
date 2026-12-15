@@ -1,0 +1,10 @@
+name = "zzxq-account"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# 部署前先建库：npx wrangler d1 create zzxq-db
+# 再把下面 database_id 换成控制台给你的那一串
+[[d1_databases]]
+binding = "DB"
+database_name = "zzxq-db"
+database_id = "请替换成你的-database-id"
