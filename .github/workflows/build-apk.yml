@@ -38,7 +38,10 @@ jobs:
           cp index.html manifest.webmanifest sw.js app/www/
           cp icon-192.png icon-512.png icon-512-maskable.png apple-touch-icon.png app/www/
           printf '%s' '{"name":"zhouzhou-xiangqi-app","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^7.0.0","@capacitor/android":"^7.0.0","@capacitor/app":"^7.0.0"},"devDependencies":{"@capacitor/cli":"^7.0.0"}}' > app/package.json
-          printf '%s' '{"appId":"com.zhouzhou.xiangqi","appName":"周周象棋","webDir":"www","backgroundColor":"#f5efe0","android":{"allowMixedContent":false,"captureInput":true,"webContentsDebuggingEnabled":false}}' > app/capacitor.config.json
+          # 线上地址：APK 直接加载这个页面，改前端后不用重新打包
+          printf '%s' '{"appId":"com.zhouzhou.xiangqi","appName":"周周象棋","webDir":"www","backgroundColor":"#f5efe0","server":{"url":"https://xq.freezzxq.top/","androidScheme":"https","cleartext":false,"errorPath":"error.html"},"android":{"allowMixedContent":false,"captureInput":true,"webContentsDebuggingEnabled":false}}' > app/capacitor.config.json
+          # 断网兜底页
+          printf '%s' '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>周周象棋 · 网络未连接</title><style>html,body{margin:0;height:100%%;background:#fdf6e3;font-family:system-ui,-apple-system,sans-serif}body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;box-sizing:border-box}h1{font-size:19px;color:#8b2a2a;margin:0 0 14px;font-weight:700}p{font-size:14px;color:#8a7050;line-height:1.75;text-align:center;margin:0}button{margin-top:26px;padding:13px 38px;border:0;border-radius:11px;background:#8b2a2a;color:#fff;font-size:15.5px;font-family:inherit;box-shadow:0 3px 10px rgba(139,42,42,.28)}button:active{transform:scale(.97)}</style><h1>网络未连接</h1><p>周周象棋需要联网加载最新版本<br>请检查网络后重试</p><button onclick="location.reload()">重新加载</button></html>' > app/www/error.html
 
       - name: 安装依赖并生成 Android 工程
         working-directory: app
