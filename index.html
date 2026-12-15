@@ -4405,7 +4405,7 @@ html, body {
     </div>
 
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.4.0 · 2026-12-15</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.4.1 · 2026-12-15</div>
   </div>
 </div>
 
@@ -11431,6 +11431,12 @@ window.XQ = {
     hints: { red: 3, black: 3 },   // 联机双方各自剩余提示次数
     undos: { red: 2, black: 2 },  // 联机双方各自剩余悔棋次数
     pendingUndo: false,           // 是否已有待对方同意的悔棋申请
+    resuming: false,              // 是否正在从本地快照恢复对局
+    offlineNotice: false,         // 是否已提示过「对手掉线等待中」
+    resumeTimer: null,            // 恢复超时
+    resumeRetry: null,            // 恢复请求重发
+    resumeTry: 0,
+    goneTimer: null,              // 对方报「已离开」的宽限计时
     noticePeerLeft: false,        // 是否已弹出“对手离开”提示
   };
 
@@ -12438,6 +12444,7 @@ window.XQ = {
   }
 
   function doMove(move) {
+    if (online.resuming) { showToast('正在同步局面，稍等一下'); return; }
     // 保存历史
     state.history.push({
       board: XQ.cloneBoard(state.board),
@@ -12510,6 +12517,7 @@ window.XQ = {
     if (state.gameMode === 'online' && !online.suppressSend) {
       sendOnlineMove(move);
     }
+    if (state.gameMode === 'online') saveLiveGame();
 
     // 更新危险分析
     updateDangerAnalysis();
@@ -13638,7 +13646,7 @@ window.XQ = {
   // ============================================================
   var LS_TOKEN = 'zzxq_token';
   // 版本标识：每次更新网页只改这两行，设置页会显示出来，用来确认线上是不是最新版
-  var APP_VER = '1.4.0';
+  var APP_VER = '1.4.1';
   var APP_BUILD = '2026-12-15';
 
   var LS_USER = 'zzxq_user_v1';
@@ -14524,8 +14532,16 @@ window.XQ = {
     online.hbTimer = setInterval(function() {
       if (!online.ws) return;
       try { online.ws.send(JSON.stringify({ type: 'hb' })); } catch (e) {}
-      if (online.linked && Date.now() - online.lastPeerAt > 20000) {
-        handlePeerLeft('对方已掉线，对局结束');
+      if (!online.linked) return;
+      var silent = Date.now() - online.lastPeerAt;
+      if (silent > 75000) {
+        // 一分多钟彻底没动静，才认为对方真的走了
+        handlePeerLeft('对方已离线，对局结束');
+        return;
+      }
+      if (silent > 20000 && !online.offlineNotice) {
+        online.offlineNotice = true;
+        showToast('对手网络不稳，正在等他回来…');
       }
     }, 4000);
   }
@@ -14552,6 +14568,10 @@ window.XQ = {
 
   function exitOnlineToMenu() {
     clearBoardIntro();
+    online.resuming = false;
+    online.offlineNotice = false;
+    online.inGame = false;
+    clearLiveGame();
     onlineLeave();
     stopClock();
     hideResultModal();
@@ -15320,6 +15340,7 @@ window.XQ = {
     if (!msg || !msg.type) return;
     if (msg.from && msg.from === online.clientId) return;
     online.lastPeerAt = Date.now();
+    online.offlineNotice = false;
 
     if (msg.type === 'join') {
       if (online.code && online.color === (online.config && online.config.hostColor || 'red')) {
@@ -15383,14 +15404,61 @@ window.XQ = {
       return;
     }
 
+    if (msg.type === 'resume') {
+      // 对手断线回来了：我不在局中就直接告诉他结束了，否则把完整局面发过去
+      if (!online.inGame || !online.code) {
+        sendRelay({ type: 'state-gone' });
+        return;
+      }
+      sendStateToPeer();
+      showToast('对手已重新连上');
+      return;
+    }
+
+    if (msg.type === 'state') {
+      if (!msg.snap || !msg.snap.board) return;
+      stopResumePing();
+      if (online.goneTimer) { clearTimeout(online.goneTimer); online.goneTimer = null; }
+      online.resuming = false;
+      online.suppressSend = false;
+      online.inGame = true;
+      online.linked = true;
+      online.waiting = false;
+      applyLiveSnapshot(msg.snap);
+      hideOnlinePanel();
+      hideStartScreen();
+      renderAll();
+      startClock();
+      saveLiveGame();
+      showToast('已接上上一局，继续下');
+      return;
+    }
+
+    if (msg.type === 'state-gone') {
+      // 给个宽限：对方可能正好也在恢复，2.5 秒内收到 state 就当没事
+      if (online.resumeTimer) { clearTimeout(online.resumeTimer); online.resumeTimer = null; }
+      if (online.goneTimer) clearTimeout(online.goneTimer);
+      online.goneTimer = setTimeout(function () {
+        online.goneTimer = null;
+        if (!online.resuming && online.inGame) return;
+        online.resuming = false;
+        online.suppressSend = false;
+        online.inGame = false;
+        clearLiveGame();
+        showToast('对手已离开，这局结束');
+        setTimeout(function () { exitOnlineToMenu(); }, 900);
+      }, 2500);
+      return;
+    }
+
     if (msg.type === 'leave') {
       handleOnlineMessage({ type: 'peer-left', message: '对方已离开，对局结束' });
     }
   }
 
-  window.addEventListener('pagehide', function() {
-    if (online.code && online.ws) sendRelay({ type: 'leave' });
-  });
+  // 注意：刷新、切后台、锁屏都会触发 pagehide，这里绝不能发 leave，
+  // 否则对手会被当场判负。真正的离开由「退出对局」按钮走 onlineLeave()，
+  // 意外断线则靠 resume 重连 + 心跳超时兜底。
 
   // ============================================================
   // 添加到桌面
@@ -15637,7 +15705,238 @@ window.XQ = {
     resetOnlineMatch();
   }
 
+  // ============================================================
+  // 断线重连：对局快照
+  // 每走一步把整盘状态写进 localStorage，切后台/刷新/断网后能接上
+  // ============================================================
+  var LS_LIVE = 'zzxq_live_game_v1';
+  var LIVE_MAX_AGE = 15 * 60 * 1000;   // 超过 15 分钟的快照直接丢弃
+
+  function saveLiveGame() {
+    if (state.gameMode !== 'online' || !online.code || !online.inGame) return;
+    var d = {
+      v: 1,
+      t: Date.now(),
+      code: online.code,
+      color: online.color,
+      config: online.config,
+      board: state.board,
+      turn: state.currentTurn,
+      moves: state.moveHistory,
+      historyStack: state.history,
+      capRed: state.capturedRed,
+      capBlack: state.capturedBlack,
+      lastMove: state.lastMove,
+      noCap: state.noCaptureHalfMoves,
+      posCounts: state.posCounts,
+      checkCount: state.checkCount,
+      clock: {
+        red: state.clock.red,
+        black: state.clock.black,
+        redMoves: state.clock.redMoves,
+        blackMoves: state.clock.blackMoves,
+        started: state.clock.started
+      },
+      hints: online.hints,
+      undos: online.undos,
+      result: state.gameResult
+    };
+    try { localStorage.setItem(LS_LIVE, JSON.stringify(d)); } catch (e) {}
+  }
+
+  function loadLiveGame() {
+    try {
+      var raw = localStorage.getItem(LS_LIVE);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d || d.v !== 1 || !d.code || !d.board) return null;
+      if (Date.now() - d.t > LIVE_MAX_AGE) { localStorage.removeItem(LS_LIVE); return null; }
+      return d;
+    } catch (e) { return null; }
+  }
+
+  function clearLiveGame() {
+    try { localStorage.removeItem(LS_LIVE); } catch (e) {}
+  }
+
+  // 把一份快照铺回棋盘（双方对账时也用它，保证两边完全一致）
+  function applyLiveSnapshot(d) {
+    if (!d || !d.board) return false;
+    state.gameMode = 'online';
+    state.board = d.board;
+    state.currentTurn = d.turn || 'red';
+    state.moveHistory = d.moves || [];
+    state.history = d.historyStack || [];
+    state.capturedRed = d.capRed || [];
+    state.capturedBlack = d.capBlack || [];
+    state.lastMove = d.lastMove || null;
+    state.noCaptureHalfMoves = d.noCap || 0;
+    state.posCounts = d.posCounts || {};
+    state.checkCount = d.checkCount || 0;
+    state.gameResult = d.result || null;
+    state.rankApplied = false;
+    state.puzzle = null;
+    state.watch.enabled = false;
+    state.matchMinutes = (d.config && d.config.minutes) || 10;
+    state.playerColor = d.color || 'red';
+    if (d.clock) {
+      state.clock.red = typeof d.clock.red === 'number' ? d.clock.red : state.matchMinutes * 60;
+      state.clock.black = typeof d.clock.black === 'number' ? d.clock.black : state.matchMinutes * 60;
+      state.clock.redMoves = d.clock.redMoves || 0;
+      state.clock.blackMoves = d.clock.blackMoves || 0;
+      state.clock.started = true;
+      state.clock.moveElapsed = 0;
+    }
+    if (d.hints) online.hints = d.hints;
+    if (d.undos) online.undos = d.undos;
+    online.color = d.color || online.color;
+    online.config = d.config || online.config;
+    online.code = d.code || online.code;
+    return true;
+  }
+
+  // 断线期间流逝的时间，从当时正在走棋的一方扣掉
+  function deductOfflineTime(d) {
+    if (!d || !d.clock || !d.t) return;
+    var elapsed = Math.floor((Date.now() - d.t) / 1000);
+    if (elapsed <= 0) return;
+    var side = d.turn === 'black' ? 'black' : 'red';
+    d.clock[side] = Math.max(0, (d.clock[side] || 0) - elapsed);
+  }
+
+  // 断线那一下对方可能还没订阅完，单发一条容易丢，所以重发几次
+  function sendResumePing() {
+    if (!online.resuming) return;
+    sendRelay({ type: 'resume', code: online.code, color: online.color });
+    online.resumeTry = (online.resumeTry || 0) + 1;
+    if (online.resumeTry < 3) {
+      online.resumeRetry = setTimeout(sendResumePing, 1100);
+    }
+  }
+
+  function stopResumePing() {
+    if (online.resumeRetry) { clearTimeout(online.resumeRetry); online.resumeRetry = null; }
+    if (online.resumeTimer) { clearTimeout(online.resumeTimer); online.resumeTimer = null; }
+    online.resumeTry = 0;
+  }
+
+  // 恢复流程：重连 → 订阅原房间 → 向对手要一份权威局面
+  function tryResumeLiveGame() {
+    var d = loadLiveGame();
+    if (!d) return;
+    if (state.gameMode === 'online') return;      // 已经在局中，不用恢复
+    if (d.result) { clearLiveGame(); return; }    // 已结束的对局不再恢复
+
+    deductOfflineTime(d);
+    applyLiveSnapshot(d);
+    online.inGame = true;
+    online.waiting = false;
+    online.linked = false;
+    online.resuming = true;
+    online.suppressSend = true;
+
+    hideStartScreen();
+    if (state.puzzle) { state.puzzle = null; updatePuzzleBar(); }
+    renderAll();
+    showToast('正在恢复上一局…');
+
+    onlineConnect(function () {
+      if (!online.code) { online.resuming = false; return; }
+      try { if (online.client) online.client.subscribe(onlineTopic(online.code)); } catch (e) {}
+      online.lastPeerAt = 0;
+      online.resumeTry = 0;
+      sendResumePing();
+
+      // 3.5 秒内没人回应：对手已经走了
+      if (online.resumeTimer) clearTimeout(online.resumeTimer);
+      online.resumeTimer = setTimeout(function () {
+        online.resumeTimer = null;
+        if (!online.resuming) return;
+        online.resuming = false;
+        online.suppressSend = false;
+        online.inGame = false;
+        clearLiveGame();
+        showToast('对手已离开，这局结束');
+        setTimeout(function () { exitOnlineToMenu(); }, 900);
+      }, 4600);
+    });
+  }
+
+  // 对手回来时，把当前完整局面发给他
+  function flipColor(c) { return c === 'red' ? 'black' : 'red'; }
+
+  function sendStateToPeer() {
+    if (!online.inGame) {
+      // 我自己也在恢复途中：把本地快照整理成对方视角回过去，
+      // 否则双方同时刷新时会互相把对方踢出对局
+      var d = loadLiveGame();
+      if (d && d.code === (online.code || d.code)) {
+        sendRelay({
+          type: 'state',
+          code: d.code,
+          snap: {
+            code: d.code,
+            color: flipColor(d.color),
+            config: d.config,
+            board: d.board,
+            turn: d.turn,
+            moves: d.moves,
+            historyStack: d.historyStack,
+            capRed: d.capRed,
+            capBlack: d.capBlack,
+            lastMove: d.lastMove,
+            noCap: d.noCap,
+            posCounts: d.posCounts,
+            checkCount: d.checkCount,
+            clock: d.clock,
+            hints: d.hints,
+            undos: d.undos,
+            result: d.result
+          }
+        });
+        return;
+      }
+      sendRelay({ type: 'state-gone' });
+      return;
+    }
+    sendRelay({
+      type: 'state',
+      code: online.code,
+      snap: {
+        code: online.code,
+        color: online.color === 'red' ? 'black' : 'red',   // 对方的颜色
+        config: online.config,
+        board: state.board,
+        turn: state.currentTurn,
+        moves: state.moveHistory,
+        historyStack: state.history,
+        capRed: state.capturedRed,
+        capBlack: state.capturedBlack,
+        lastMove: state.lastMove,
+        noCap: state.noCaptureHalfMoves,
+        posCounts: state.posCounts,
+        checkCount: state.checkCount,
+        clock: {
+          red: state.clock.red,
+          black: state.clock.black,
+          redMoves: state.clock.redMoves,
+          blackMoves: state.clock.blackMoves
+        },
+        hints: {
+          red: online.hints.red,
+          black: online.hints.black
+        },
+        undos: {
+          red: online.undos.red,
+          black: online.undos.black
+        },
+        result: state.gameResult
+      }
+    });
+  }
+
   function beginOnlineGame() {
+    online.resuming = false;
     stopRoomAdvertise();
     stopMatchmaking(true);
     online.inGame = true;
@@ -15660,6 +15959,7 @@ window.XQ = {
     handleReset();
     renderAll();
     startClock();
+    saveLiveGame();
   }
 
   function sendOnlineMove(move) {
@@ -16632,6 +16932,8 @@ window.XQ = {
 
   function finishResult(result) {
     state.gameResult = result;
+    // 对局已经结束，不再需要断线恢复的快照
+    clearLiveGame();
     state.killInfo = null;
     state.selectedPos = null;
     state.validMoves = [];
@@ -18516,8 +18818,11 @@ window.XQ = {
       if (loggedIn()) { startAuthTimers(); mergeRankOnLogin(); }
       bindEvents();
 
-      // 通过微信邀请链接打开：自动进房
+      // 断线重连：有未完成的对局就先接上（邀请链接优先，不恢复）
       var inviteRoom = getRoomFromUrl();
+      if (!inviteRoom) setTimeout(tryResumeLiveGame, 400);
+
+      // 通过微信邀请链接打开：自动进房
       if (inviteRoom) {
         showOnlinePanel();
         setTimeout(function() { joinOnlineRoom(inviteRoom); }, 250);
@@ -18558,6 +18863,20 @@ window.XQ = {
     reviewEnd: reviewEnd,
     loadGameHistory: loadGameHistory,
     saveGameRecord: saveGameRecord,
+    // 断线重连自测用
+    doMove: doMove,
+    liveSnap: loadLiveGame,
+    onlineInfo: function () {
+      return {
+        code: online.code,
+        color: online.color,
+        inGame: !!online.inGame,
+        resuming: !!online.resuming,
+        moves: state.moveHistory.length,
+        turn: state.currentTurn,
+        ws: online.ws ? online.ws.readyState : -1
+      };
+    }
   };
 
 })();
@@ -18572,7 +18891,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=7').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=8').catch(function () {});
   });
 })();
 </script>
