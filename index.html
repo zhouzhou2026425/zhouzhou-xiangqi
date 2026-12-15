@@ -4420,7 +4420,7 @@ html, body {
     </div>
 
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.4.3 · 2026-12-15</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.4.4 · 2026-12-16</div>
   </div>
 </div>
 
@@ -11412,7 +11412,7 @@ window.XQ = {
     recordSaved: false,  // 当前对局是否已写入历史棋谱
     recordOpen: false,   // 实时记谱面板是否展开
     puzzle: null,       // 杀法闯关 { def, levelIndex, step, wrong, hintText, hintsUsed }
-    clock: { red: 1500, black: 1500, redMoves: 0, blackMoves: 0, moveElapsed: 0, timer: null, started: false },
+    clock: { red: 1500, black: 1500, redMoves: 0, blackMoves: 0, moveElapsed: 0, timer: null, started: false, lastTickAt: 0 },
     chat: [],
     chatOpen: false,
     chatUnread: 0,
@@ -14539,6 +14539,8 @@ window.XQ = {
     if (online.pingTimer) { clearInterval(online.pingTimer); online.pingTimer = null; }
     if (online.hbTimer) { clearInterval(online.hbTimer); online.hbTimer = null; }
     if (online.joinTimer) { clearTimeout(online.joinTimer); online.joinTimer = null; }
+    if (online.resyncTimer) { clearTimeout(online.resyncTimer); online.resyncTimer = null; }
+    online.resyncing = false;
   }
 
   function sendRelay(obj) {
@@ -15418,6 +15420,12 @@ window.XQ = {
     }
 
     if (msg.type === 'move') {
+      // 步数对不上说明中间有消息丢了（4G 抖动常见），不硬接着下，直接对账
+      if (typeof msg.total === 'number' && !online.resyncing &&
+          msg.total !== state.moveHistory.length + 1) {
+        requestResync();
+        return;
+      }
       handleOnlineMessage({ type: 'move', move: msg.move });
       return;
     }
@@ -15443,9 +15451,21 @@ window.XQ = {
       return;
     }
 
+    if (msg.type === 'resync') {
+      // 对手发现局面不一致，把权威局面重发一遍
+      if (!online.inGame || !online.code) {
+        sendRelay({ type: 'state-gone' });
+        return;
+      }
+      sendStateToPeer();
+      return;
+    }
+
     if (msg.type === 'state') {
       if (!msg.snap || !msg.snap.board) return;
       stopResumePing();
+      var wasResync = !!online.resyncing;
+      online.resyncing = false;
       if (online.goneTimer) { clearTimeout(online.goneTimer); online.goneTimer = null; }
       online.resuming = false;
       online.suppressSend = false;
@@ -15458,7 +15478,7 @@ window.XQ = {
       renderAll();
       startClock();
       saveLiveGame();
-      showToast('已接上上一局，继续下');
+      showToast(wasResync ? '局面已对齐，继续下' : '已接上上一局，继续下');
       return;
     }
 
@@ -15995,6 +16015,8 @@ window.XQ = {
     try {
       online.ws.send(JSON.stringify({
         type: 'move',
+        // 走完这一步之后的全局步数：对手据此发现自己漏收了哪一步
+        total: state.moveHistory.length,
         move: {
           fromRow: move.fromRow,
           fromCol: move.fromCol,
@@ -16005,6 +16027,19 @@ window.XQ = {
     } catch (e) {}
   }
 
+  // 局面和对手不一致时，请对方把完整局面重发一遍。
+// 加节流，避免网络抖动时两边来回狂发。
+  function requestResync() {
+    if (state.gameMode !== 'online' || !online.code || !online.ws) return;
+    if (online.resyncTimer) return;
+    online.resyncing = true;
+    online.resyncTimer = setTimeout(function () {
+      online.resyncTimer = null;
+    }, 10000);
+    sendRelay({ type: 'resync' });
+    showToast('正在和对手核对局面…');
+  }
+
   function applyRemoteMove(move) {
     if (state.gameMode !== 'online' || !move || state.gameResult) return;
     var nums = [move.fromRow, move.fromCol, move.toRow, move.toCol];
@@ -16012,14 +16047,16 @@ window.XQ = {
       if (typeof nums[n] !== 'number' || nums[n] !== Math.floor(nums[n])) return;
     }
     var piece = state.board[move.fromRow] && state.board[move.fromRow][move.fromCol];
-    if (!piece || piece.color !== state.currentTurn) return;
+    // 原来这里直接 return，会让双方棋盘悄悄错开后谁也发现不了；
+    // 现在统一交给对账逻辑，用对方手里的完整局面纠正过来。
+    if (!piece || piece.color !== state.currentTurn) { requestResync(); return; }
 
     var legal = XQ.getLegalMovesForPiece(state.board, move.fromRow, move.fromCol) || [];
     var ok = false;
     for (var i = 0; i < legal.length; i++) {
       if (legal[i].toRow === move.toRow && legal[i].toCol === move.toCol) { ok = true; break; }
     }
-    if (!ok) return;
+    if (!ok) { requestResync(); return; }
 
     online.suppressSend = true;
     doMove({
@@ -17096,11 +17133,24 @@ window.XQ = {
   function startClock() {
     if (!clockAvailable() || state.clock.started || state.gameResult || state.introPlaying) return;
     state.clock.started = true;
+    state.clock.lastTickAt = Date.now();
+    // 以真实时间差扣秒：手机息屏、切后台时定时器会被系统降频或冻结，
+    // 用「每次减 1」会白送思考时间，也会让双方时钟越走越偏。
     state.clock.timer = setInterval(function() {
-      if (state.gameResult || !clockAvailable() || menuOpen) return;
+      var now = Date.now();
+      if (state.gameResult || !clockAvailable()) { state.clock.lastTickAt = now; return; }
+      // 联机对局不因打开菜单而停表，否则可以靠反复点菜单拖时间；
+      // 本地对局（人机/双人）暂停是合理的。
+      if (menuOpen && state.gameMode !== 'online') { state.clock.lastTickAt = now; return; }
+      if (!state.clock.lastTickAt) { state.clock.lastTickAt = now; return; }
+      var drift = (now - state.clock.lastTickAt) / 1000;
+      if (drift < 1) return;
+      var step = Math.floor(drift);
+      // 把不足一秒的零头留在锚点上，长期下来不会累积漂移
+      state.clock.lastTickAt = now - (drift - step) * 1000;
       var side = state.currentTurn;
-      state.clock[side] -= 1;
-      state.clock.moveElapsed += 1;
+      state.clock[side] -= step;
+      state.clock.moveElapsed += step;
       var limit = turnLimitFor(side);
       if (state.clock[side] <= 0 || (limit && state.clock.moveElapsed >= limit)) {
         state.clock[side] = Math.max(0, state.clock[side]);
@@ -17117,6 +17167,7 @@ window.XQ = {
     if (state.clock.timer) clearInterval(state.clock.timer);
     state.clock.timer = null;
     state.clock.started = false;
+    state.clock.lastTickAt = 0;
   }
 
   function showResetModal() {
@@ -18919,7 +18970,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=10').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=11').catch(function () {});
   });
 })();
 </script>

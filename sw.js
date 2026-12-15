@@ -1,7 +1,7 @@
 /* 周周象棋 · 离线缓存
    首次联网打开后，index.html 与图标会被缓存，之后断网也能开局。
    更新网页时只改 CACHE 版本号即可让旧缓存自动清理。 */
-var CACHE = 'zzxq-v10';
+var CACHE = 'zzxq-v11';
 var ASSETS = [
   './',
   './index.html',
