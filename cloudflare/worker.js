@@ -126,6 +126,37 @@ async function pruneOld(env) {
   ]);
 }
 
+// ---- 简易频率限制（D1 计数，按时间窗口） ----
+// 表不存在时直接放行，不影响正常使用
+async function rateHit(env, key, limit, winMs) {
+  const t = nowMs();
+  const bucket = Math.floor(t / winMs);
+  const k = key + ':' + bucket;
+  try {
+    await env.DB.prepare(
+      'INSERT INTO rate_limit (k, ts, n) VALUES (?1, ?2, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1'
+    ).bind(k, t).run();
+    const row = await env.DB.prepare('SELECT n FROM rate_limit WHERE k = ?1').bind(k).first();
+    const n = (row && row.n) || 1;
+    return { over: n > limit, n: n };
+  } catch (e) {
+    return { over: false, n: 0 };
+  }
+}
+
+function clientIp(req) {
+  return req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || 'unknown';
+}
+
+const RL_REGISTER = { limit: 8, win: 10 * 60 * 1000 };   // 同一 IP 十分钟最多注册 8 次
+const RL_LOGIN = { limit: 30, win: 10 * 60 * 1000 };     // 同一 IP 十分钟最多登录 30 次
+
+async function pruneRateLimit(env) {
+  try {
+    await env.DB.prepare('DELETE FROM rate_limit WHERE ts < ?1').bind(nowMs() - 3600000).run();
+  } catch (e) { /* 表还没建就跳过 */ }
+}
+
 async function nextUidNumber(env) {
   const row = await env.DB.prepare("SELECT MAX(CAST(uid AS INTEGER)) AS m FROM users").first();
   return ((row && row.m) ? Number(row.m) : 0) + 1;
@@ -160,6 +191,8 @@ async function handle(req, env) {
 
   // ---- 注册 ----
   if (path === '/api/register' && req.method === 'POST') {
+    const rl = await rateHit(env, 'reg:' + clientIp(req), RL_REGISTER.limit, RL_REGISTER.win);
+    if (rl.over) return json({ error: '操作太频繁了，过几分钟再试' }, 429);
     const body = await readJson(req);
     if (!body) return json({ error: '请求格式不对' }, 400);
     const nick = cleanNick(body.nickname);
@@ -179,9 +212,9 @@ async function handle(req, env) {
     const rank = cleanNick(body.rank);
 
     let uid = null;
-    for (let i = 0; i < 8; i++) {
-      const n = await nextUidNumber(env);
-      const cand = padUid(n);
+    const uidBase = await nextUidNumber(env);   // 基数只算一次，重试时往后顺延，避免反复撞同一个号
+    for (let i = 0; i < 20; i++) {
+      const cand = padUid(uidBase + i);
       try {
         await env.DB.prepare(
           'INSERT INTO users (uid, nickname, nick_key, salt, pass_hash, points, rank, created_at, last_seen) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)'
@@ -202,6 +235,8 @@ async function handle(req, env) {
 
   // ---- 登录 ----
   if (path === '/api/login' && req.method === 'POST') {
+    const rl = await rateHit(env, 'login:' + clientIp(req), RL_LOGIN.limit, RL_LOGIN.win);
+    if (rl.over) return json({ error: '尝试次数太多，歇一会儿再登录' }, 429);
     const body = await readJson(req);
     if (!body) return json({ error: '请求格式不对' }, 400);
     const raw = String(body.account || '').trim();
@@ -268,6 +303,7 @@ async function handle(req, env) {
   // ---- 好友列表 ----
   if (path === '/api/friends' && req.method === 'GET') {
     await pruneOld(env);
+    await pruneRateLimit(env);
     const fl = await env.DB.prepare(
       'SELECT u.* FROM friends f JOIN users u ON u.uid = f.b WHERE f.a = ?1'
     ).bind(uid).all();

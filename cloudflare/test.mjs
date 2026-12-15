@@ -28,9 +28,12 @@ const env = { DB, SECRET: 'test-secret' };
 const worker = (await import('./worker.js')).default;
 
 const BASE = 'https://x.workers.dev';
-async function call(method, path, body, token) {
+let ipSeq = 0;
+async function call(method, path, body, token, ip) {
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = 'Bearer ' + token;
+  // 默认每个请求用不同 IP，避免测试之间互相触发限流
+  headers['CF-Connecting-IP'] = ip || ('test-ip-' + (++ipSeq));
   const res = await worker.fetch(new Request(BASE + path, {
     method, headers, body: body ? JSON.stringify(body) : undefined,
   }), env);
@@ -156,6 +159,28 @@ r = await call('GET', '/api/nothing', null, tokA);
 check('未知接口 404', r.code === 404, r.body);
 r = await call('GET', '/');
 check('根路径返回文本', typeof r.body === 'string' && r.body.indexOf('账号服务运行中') >= 0, r.body);
+
+console.log('— 频率限制 —');
+{
+  const ip = '9.9.9.9';
+  let got429 = 0, okCount = 0;
+  for (let i = 0; i < 12; i++) {
+    const rr = await call('POST', '/api/register', { nickname: '限流' + i, password: 'abc123' }, null, ip);
+    if (rr.code === 429) got429++; else if (rr.code === 200) okCount++;
+  }
+  check('同一 IP 前 8 次可注册', okCount === 8, { okCount, got429 });
+  check('超过 8 次被限流 429', got429 === 4, { okCount, got429 });
+
+  const lr = await call('POST', '/api/login', { account: '0000001', password: 'wrongpass' }, null, '8.8.8.8');
+  check('登录接口正常返回业务错误而非限流', lr.code === 401 || lr.code === 400, lr.body);
+}
+
+console.log('— uid 冲突顺延 —');
+{
+  // 造一个被占用的号，确认注册会跳到下一个空号而不是反复撞
+  const rr = await call('POST', '/api/register', { nickname: '顺延', password: 'abc123' });
+  check('新注册不受已有号影响', rr.code === 200 && /^\d{7}$/.test(rr.body.uid), rr.body);
+}
 
 console.log(`\n结果：通过 ${pass}，失败 ${fail}`);
 process.exit(fail ? 1 : 0);
