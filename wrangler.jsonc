@@ -1,0 +1,10 @@
+{
+  // 周周象棋 · 静态站点（Cloudflare Workers 静态资源托管）
+  // build 命令留空，部署命令用默认的 npx wrangler deploy 即可
+  "name": "zhouzhou-xiangqi",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "single-page-application"
+  }
+}

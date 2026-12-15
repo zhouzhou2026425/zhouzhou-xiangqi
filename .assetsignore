@@ -1,0 +1,6 @@
+.git
+.github
+cloudflare
+node_modules
+*.zip
+*.bak
