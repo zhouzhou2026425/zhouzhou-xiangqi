@@ -432,10 +432,15 @@ html, body {
 }
 
 .piece.in-check {
-  animation: none;
+  /* 被将军的那个帅/将：红圈持续脉动，扫一眼就能看到 */
+  animation: checkPulse 1.05s ease-in-out infinite;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 0 2px rgba(255,45,30,0.85), 1px 3px 6px rgba(60,38,6,0.32);
 }
 
+/* 将帅同时被标成“危险”时，将军脉动优先（特异性更高） */
+.piece.in-check.in-danger {
+  animation: checkPulse 1.05s ease-in-out infinite;
+}
 @keyframes checkPulse {
   0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 0 2px rgba(255,45,30,0.85), 1px 3px 6px rgba(60,38,6,0.32); }
   50%      { box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 0 0 5px rgba(255,45,30,0.45), 1px 3px 6px rgba(60,38,6,0.32); }
@@ -4197,7 +4202,145 @@ html, body {
 }
 .tutorial-ok { width: 100%; margin-top: 6px; }
 
+
+/* ============================================================
+   夜间模式：设置里可切换，选择存在 localStorage
+   ============================================================ */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+html[data-theme="dark"] #app,
+html[data-theme="dark"] #loading-screen {
+  background: #14110d !important;
+  color: #d8c8ab !important;
+}
+html[data-theme="dark"] #start-screen {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(70, 56, 34, 0.55), rgba(20, 17, 13, 0) 62%),
+    repeating-linear-gradient(45deg, rgba(200, 160, 90, 0.02) 0 2px, transparent 2px 12px),
+    linear-gradient(160deg, #1a1610 0%, #15120e 55%, #100e0b 100%) !important;
+}
+html[data-theme="dark"] .lobby-brand { color: #e9d9bb !important; }
+html[data-theme="dark"] .lobby-nick { color: #ecdcc0 !important; }
+html[data-theme="dark"] .lobby-row2,
+html[data-theme="dark"] .lobby-brand-sub { color: #9d8e74 !important; }
+html[data-theme="dark"] .lobby-rank { background: #6b4a1e !important; color: #ffe9bd !important; }
+html[data-theme="dark"] .lobby-progress { background: #3b3226 !important; }
+html[data-theme="dark"] .start-tool {
+  background: rgba(38, 32, 24, 0.92) !important;
+  color: #dccbac !important;
+  border-color: #3f3527 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+html[data-theme="dark"] .start-tool .st-name { color: #dccbac !important; }
+html[data-theme="dark"] .start-tool .st-icon,
+html[data-theme="dark"] .start-tool .st-icon-svg svg { color: #c9a86a !important; }
+html[data-theme="dark"] .sm-icon,
+html[data-theme="dark"] .sh-icon { background: #3a3021 !important; color: #e6d5b4 !important; border-color: #4a3d2a !important; }
+html[data-theme="dark"] .modal {
+  background: linear-gradient(180deg, #272119 0%, #1b1712 100%) !important;
+  border-color: #3d3428 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.62) !important;
+}
+html[data-theme="dark"] .modal-overlay { background: rgba(0, 0, 0, 0.7) !important; }
+html[data-theme="dark"] .online-head h2,
+html[data-theme="dark"] .modal-header h2,
+html[data-theme="dark"] .modal h2,
+html[data-theme="dark"] .lobby-brand,
+html[data-theme="dark"] .sm-name,
+html[data-theme="dark"] .sh-name,
+html[data-theme="dark"] .settings-label { color: #e8d8ba !important; }
+html[data-theme="dark"] .sm-desc,
+html[data-theme="dark"] .sh-desc,
+html[data-theme="dark"] .settings-tip,
+html[data-theme="dark"] .lobby-brand-sub,
+html[data-theme="dark"] .ver-line { color: #9d8e74 !important; }
+html[data-theme="dark"] .lobby-card,
+html[data-theme="dark"] .start-mode,
+html[data-theme="dark"] .start-hero,
+html[data-theme="dark"] .side-bar,
+html[data-theme="dark"] .bottom-bar .btn,
+html[data-theme="dark"] .hint-box,
+html[data-theme="dark"] .settings-row,
+html[data-theme="dark"] .btn-ghost,
+html[data-theme="dark"] .btn-quiet,
+html[data-theme="dark"] .seg-btn,
+html[data-theme="dark"] .online-modal .acc-uid,
+html[data-theme="dark"] .friends-foot {
+  background: #241f17 !important;
+  border-color: #3b3226 !important;
+  color: #dccbac !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .seg-btn.active {
+  background: #6b4a1e !important;
+  color: #ffe9bd !important;
+  border-color: #8a6428 !important;
+}
+html[data-theme="dark"] .result-rank,
+html[data-theme="dark"] .result-rank.up,
+html[data-theme="dark"] .result-rank.down {
+  background: linear-gradient(180deg, #2f281d, #241f17) !important;
+  border-color: #4a3d2a !important;
+  color: #e8c884 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .result-winner,
+html[data-theme="dark"] #result-winner { color: #e0604c !important; }
+html[data-theme="dark"] .result-reason,
+html[data-theme="dark"] .result-desc,
+html[data-theme="dark"] #result-reason,
+html[data-theme="dark"] #result-desc { color: #b7a688 !important; }
+html[data-theme="dark"] .result-stat b,
+html[data-theme="dark"] .result-stat span { color: #a89877 !important; }
+html[data-theme="dark"] .btn {
+  background: #241f17 !important;
+  color: #dccbac !important;
+  border-color: #3b3226 !important;
+}
+html[data-theme="dark"] .record-panel {
+  background: #241f17 !important;
+  border-color: #3b3226 !important;
+}
+html[data-theme="dark"] .record-title,
+html[data-theme="dark"] .record-list { color: #c8b795 !important; }
+html[data-theme="dark"] .hint-text { color: #bfae90 !important; }
+html[data-theme="dark"] .btn-primary {
+  background: linear-gradient(180deg, #8e2020 0%, #6f1717 100%) !important;
+  color: #ffe6c8 !important;
+  border-color: #a02c2c !important;
+}
+html[data-theme="dark"] .modal-header { border-bottom-color: #3b3226 !important; }
+html[data-theme="dark"] .settings-row,
+html[data-theme="dark"] .level-row { border-bottom-color: #3a3126 !important; }
+html[data-theme="dark"] .btn-close {
+  background: rgba(90, 76, 54, 0.5) !important;
+  color: #d6c6a8 !important;
+}
+html[data-theme="dark"] .home-btn {
+  background: rgba(46, 39, 28, 0.92) !important;
+  color: #ddccae !important;
+  border-color: #453a2a !important;
+}
+html[data-theme="dark"] .app-title,
+html[data-theme="dark"] .app-head .app-title { color: #e6d5b4 !important; }
+html[data-theme="dark"] .file-labels span { color: #8d7a58 !important; }
+/* 棋盘跟着压暗一点，夜里不刺眼，但棋子仍看得清 */
+html[data-theme="dark"] .board-area { filter: brightness(0.86) saturate(0.96); }
+html[data-theme="dark"] .lv-cell,
+html[data-theme="dark"] .ftab,
+html[data-theme="dark"] .friends-body .fr-item {
+  background: #241f17 !important;
+  border-color: #3b3226 !important;
+  color: #dccbac !important;
+}
+html[data-theme="dark"] .lv-cell.active,
+html[data-theme="dark"] .ftab.active {
+  background: #6b4a1e !important;
+  border-color: #8a6428 !important;
+}
 </style>
+<script>(function(){try{if(localStorage.getItem('zzxq_theme_v1')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
 </head>
 <body>
 
@@ -4450,8 +4593,16 @@ html, body {
       </div>
     </div>
 
+    <div class="settings-row">
+      <div class="settings-label">界面主题</div>
+      <div class="seg-group" id="seg-theme">
+        <button class="seg-btn" data-theme-mode="light">浅色</button>
+        <button class="seg-btn" data-theme-mode="dark">深色</button>
+      </div>
+    </div>
+
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.4.5 · 2026-12-16</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.4.6 · 2026-12-16</div>
   </div>
 </div>
 
@@ -9125,9 +9276,10 @@ window.XQ = {
     if (!enabled || volumeLevel === 0 || !categoryOn('check')) return;
     if (!canPlay('check')) return;
 
-    // 关键节点：更沉的两记长木梆，第一记压住，第二记抬高提醒
-    woodHit({ res: 1500, body: 172, volume: 0.6, dur: 0.095 });
-    woodHit({ res: 2050, body: 200, volume: 0.52, dur: 0.085, delay: 0.14 });
+    // 将军：三记递进木梆，"当、当、当"，比两记更容易被注意到
+    woodHit({ res: 1420, body: 164, volume: 0.66, dur: 0.09 });
+    woodHit({ res: 1920, body: 194, volume: 0.6, dur: 0.085, delay: 0.135 });
+    woodHit({ res: 2480, body: 226, volume: 0.5, dur: 0.075, delay: 0.27 });
   }
 
   // 4. 将死：一串敲击，胜局上行、败局下行
@@ -11969,6 +12121,9 @@ window.XQ = {
       text = state.repeatWarnText;
     } else if (state.brilliantText) {
       text = '💡 提示：' + state.brilliantText;
+    } else if (!state.puzzle && !state.watch.enabled && danger.inCheck && danger.inCheck === state.currentTurn) {
+      // 将军优先于“轮到谁走棋”，让玩家第一眼就知道现在必须应将
+      text = '⚡ 将军！' + (danger.inCheck === 'red' ? '红方' : '黑方') + '必须应将';
     } else if (state.gameMode === 'online') {
       if (online.disconnected) {
         text = '网络已断开 · 请点右侧“退出”后重新联机';
@@ -17980,6 +18135,25 @@ window.XQ = {
     } catch (e) {}
   }
 
+  // ============================================================
+  // 界面主题（浅色 / 深色）
+  // ============================================================
+  var LS_THEME = 'zzxq_theme_v1';
+  function currentTheme() {
+    try { return localStorage.getItem(LS_THEME) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  }
+  function applyTheme(t) {
+    t = t === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem(LS_THEME, t); } catch (e) {}
+    var btns = document.querySelectorAll('#seg-theme .seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].getAttribute('data-theme-mode') === t);
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#14110d' : '#f5efe0');
+  }
+
   function refreshSettingsUI() {
     var soundBtns = document.querySelectorAll('#seg-sound .seg-btn');
     var vol = window.XQSound ? window.XQSound.getVolumeLevel() : (state.volumeLevel || 3);
@@ -17993,6 +18167,11 @@ window.XQ = {
     var vibBtns = document.querySelectorAll('#seg-vib .seg-btn');
     for (var vb = 0; vb < vibBtns.length; vb++) {
       vibBtns[vb].classList.toggle('active', (vibBtns[vb].getAttribute('data-vib') === '1') === !!state.vibrateOn);
+    }
+    var themeBtns = document.querySelectorAll('#seg-theme .seg-btn');
+    var curTheme = currentTheme();
+    for (var tb = 0; tb < themeBtns.length; tb++) {
+      themeBtns[tb].classList.toggle('active', themeBtns[tb].getAttribute('data-theme-mode') === curTheme);
     }
     var catGroups = document.querySelectorAll('[data-sound-category]');
     for (var k = 0; k < catGroups.length; k++) {
@@ -18458,6 +18637,17 @@ window.XQ = {
 
     bindMatchSetup();
 
+    // 界面主题：浅色 / 深色
+    var segTheme = document.getElementById('seg-theme');
+    if (segTheme) {
+      segTheme.addEventListener('click', function(e) {
+        var b = e.target.closest('.seg-btn');
+        if (!b) return;
+        applyTheme(b.getAttribute('data-theme-mode') === 'dark' ? 'dark' : 'light');
+        sfx('click');
+      });
+    }
+
     var btnMmCancel = document.getElementById('btn-mm-cancel');
     if (btnMmCancel) {
       btnMmCancel.addEventListener('click', function() {
@@ -18908,6 +19098,7 @@ window.XQ = {
   // 初始化
   // ============================================================
   function init() {
+    applyTheme(currentTheme());
     try {
       initDom();
       initDemo();
@@ -19001,7 +19192,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=12').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=13').catch(function () {});
   });
 })();
 </script>
