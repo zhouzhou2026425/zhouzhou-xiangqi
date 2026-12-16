@@ -4339,6 +4339,476 @@ html[data-theme="dark"] .ftab.active {
   background: #6b4a1e !important;
   border-color: #8a6428 !important;
 }
+
+/* ============ 首启登录门 ============ */
+#modal-account.gate {
+  background: radial-gradient(120% 80% at 50% 0%, #2b2118 0%, #17120c 55%, #0e0b07 100%);
+  z-index: 1300;
+  padding: 24px 18px;
+}
+#modal-account.gate .account-modal {
+  width: 100%;
+  max-width: 400px;
+  background: #1d170f;
+  border: 1px solid rgba(200, 165, 105, 0.26);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  padding: 26px 22px 20px;
+}
+#modal-account.gate .btn-close { display: none; }
+#modal-account.gate .online-head h2 { color: #f0dcb4; font-size: 19px; }
+#modal-account.gate .acc-tab { color: #a89877; border-color: rgba(200,165,105,0.24); }
+#modal-account.gate .acc-tab.active { color: #2a2016; }
+#modal-account.gate .acc-label { color: #b8a583; }
+#modal-account.gate .acc-input {
+  background: #16110b;
+  border-color: rgba(200,165,105,0.24);
+  color: #f2e6cd;
+}
+#modal-account.gate .acc-input::placeholder { color: #7b6d57; }
+#modal-account.gate .acc-uid { color: #a89877; }
+#modal-account.gate .acc-uid b { color: #e0b869; }
+#modal-account.gate .acc-msg { color: #d98b7c; }
+#modal-account.gate .acc-msg.ok { color: #7fbf8a; }
+#modal-account.gate .friends-foot { color: #8b7c63; }
+#modal-account.gate .friends-foot a { color: #c9a35e !important; }
+.gate-tip {
+  margin: 2px 0 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #9c8d73;
+  text-align: center;
+}
+#modal-account.gate .gate-tip { display: block !important; }
+
+.gate-brand { display: none; }
+#modal-account.gate .gate-brand {
+  display: block;
+  text-align: center;
+  margin: 2px 0 18px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #e8cb8d;
+  text-shadow: 0 2px 10px rgba(200, 160, 80, 0.28);
+}
+#modal-account.gate .gate-brand span {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  color: #8a7a60;
+  text-shadow: none;
+}
+#modal-account.gate .online-head { margin-bottom: 2px; }
+#modal-account.gate #acc-title { display: none; }
+#modal-account.gate .acc-tab {
+  background: transparent !important;
+  border-color: rgba(200, 165, 105, 0.26) !important;
+  color: #a89877 !important;
+  font-weight: 400;
+}
+#modal-account.gate .acc-tab.active {
+  background: linear-gradient(180deg, #a82828, #8d1d1d) !important;
+  border-color: #6b1414 !important;
+  color: #fff8ee !important;
+  font-weight: 700;
+}
+#modal-account.gate .acc-actions { margin-top: 4px; }
+#modal-account.gate .btn-primary {
+  width: 100%;
+  padding: 13px 0;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+/* ============ 大厅：四 Tab 新布局 ============ */
+.start-wrap {
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 6px;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 顶部身份条 */
+.lobby-head {
+  width: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffaec, #f7ecd7);
+  border: 1px solid #e6d5b6;
+  box-shadow: 0 2px 8px rgba(120, 90, 40, 0.07);
+}
+.lh-avatar {
+  flex: 0 0 auto;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid #c8a869;
+  background: radial-gradient(circle at 34% 28%, #fff8e6, #efd9ab);
+  color: #8b1a1a;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.lh-main { flex: 1; min-width: 0; }
+.lh-line1 { display: flex; align-items: center; gap: 6px; }
+.lh-nick {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #3b2b18;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lh-rank {
+  font-size: 9.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(168, 40, 40, 0.1);
+  border: 1px solid rgba(168, 40, 40, 0.28);
+  color: #8b1a1a;
+}
+.lh-line2 {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #8a7657;
+  letter-spacing: 0.3px;
+}
+.lh-line2 b { color: #a82828; font-size: 13px; }
+.lh-gear {
+  flex: 0 0 auto;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid #e0cfaf;
+  background: #fffdf7;
+  color: #8a7657;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.lh-gear svg { width: 19px; height: 19px; }
+
+/* 页签容器 */
+.tab-pages { width: 100%; flex: 1 1 auto; display: flex; flex-direction: column; }
+.tab-page { display: none; width: 100%; flex-direction: column; gap: 10px; }
+.tab-page.active { display: flex; }
+.tab-block-title {
+  font-size: 11.5px;
+  color: #9a8767;
+  letter-spacing: 1px;
+  padding-left: 4px;
+}
+.tab-page .start-grid { flex: 0 0 auto; max-height: none; grid-auto-rows: minmax(96px, auto); }
+.tab-grid-one { grid-template-columns: 1fr; grid-template-rows: auto; }
+.tab-grid-one .start-mode { padding: 16px 14px; }
+.tab-page .start-chips { width: 100%; justify-content: flex-start; }
+.tab-page .start-chips .start-chip { flex: 1 1 auto; justify-content: center; }
+
+/* 好友页 */
+.tab-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 14px;
+  border-radius: 16px;
+  border: 1px solid #e6d5b6;
+  background: linear-gradient(180deg, #fffaec, #f7ecd7);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tc-icon {
+  flex: 0 0 auto;
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  background: rgba(168, 40, 40, 0.08);
+  border: 1px solid rgba(168, 40, 40, 0.2);
+  color: #8b1a1a;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.tc-texts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tc-name { font-size: 14px; font-weight: 700; color: #3b2b18; }
+.tc-desc { font-size: 11px; color: #8a7657; }
+.tc-go { flex: 0 0 auto; font-size: 20px; color: #b9a382; }
+.tab-note {
+  font-size: 11px;
+  color: #9a8767;
+  text-align: center;
+  padding: 6px 0;
+}
+.tab-note b { color: #8b1a1a; letter-spacing: 1px; }
+
+/* 我的页 */
+.tab-page .lobby-card { width: 100%; }
+.tab-list { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.tab-list .start-chip {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  font-size: 13px;
+}
+.tab-row {
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  border-radius: 13px;
+  border: 1px solid #e6d5b6;
+  background: #fffdf7;
+  color: #5b4a33;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.tab-row-danger { color: #a82828; border-color: #e4c3bb; background: #fdf3ef; }
+
+/* 底部导航 */
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 90;
+  display: flex;
+  padding: 5px 0 calc(5px + env(safe-area-inset-bottom, 0px));
+  background: rgba(253, 249, 240, 0.97);
+  border-top: 1px solid #e8d9bd;
+  backdrop-filter: blur(10px);
+}
+.tabbar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 2px;
+  border: 0;
+  background: none;
+  color: #a2906f;
+  font-family: inherit;
+  font-size: 10.5px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+.tabbar-item svg { width: 22px; height: 22px; }
+.tabbar-item.active { color: #8b1a1a; font-weight: 700; }
+.tabbar-item.active svg { transform: translateY(-1px); }
+
+/* 深色 */
+html[data-theme="dark"] .lobby-head,
+html[data-theme="dark"] .tab-card {
+  background: linear-gradient(180deg, #241e15, #1c1710) !important;
+  border-color: #3a3024 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .lh-avatar {
+  background: radial-gradient(circle at 34% 28%, #3a3022, #241d13) !important;
+  border-color: #5a4a30 !important;
+  color: #e0b869 !important;
+}
+html[data-theme="dark"] .lh-nick,
+html[data-theme="dark"] .tc-name { color: #eadcbf !important; }
+html[data-theme="dark"] .lh-line2,
+html[data-theme="dark"] .tc-desc,
+html[data-theme="dark"] .tab-block-title,
+html[data-theme="dark"] .tab-note { color: #9d8e74 !important; }
+html[data-theme="dark"] .lh-rank { color: #e08878 !important; border-color: #5a2f2a !important; background: rgba(200,80,60,0.14) !important; }
+html[data-theme="dark"] .lh-gear {
+  background: #241e15 !important;
+  border-color: #3a3024 !important;
+  color: #b8a583 !important;
+}
+html[data-theme="dark"] .tc-icon {
+  background: rgba(200, 80, 60, 0.14) !important;
+  border-color: #5a2f2a !important;
+  color: #e0b869 !important;
+}
+html[data-theme="dark"] .tc-go { color: #7b6d57 !important; }
+html[data-theme="dark"] .tab-row {
+  background: #241e15 !important;
+  border-color: #3a3024 !important;
+  color: #d8c9ab !important;
+}
+html[data-theme="dark"] .tab-row-danger {
+  background: #2a1b16 !important;
+  border-color: #5a2f2a !important;
+  color: #e08878 !important;
+}
+html[data-theme="dark"] .tab-list .start-chip {
+  background: #241e15 !important;
+  border-color: #3a3024 !important;
+  color: #d8c9ab !important;
+}
+html[data-theme="dark"] .tabbar {
+  background: rgba(20, 17, 13, 0.97) !important;
+  border-top-color: #332b20 !important;
+}
+html[data-theme="dark"] .tabbar-item { color: #7b6d57 !important; }
+html[data-theme="dark"] .tabbar-item.active { color: #e0604c !important; }
+
+
+/* 单列大卡改成横向排布，更像手游入口 */
+.tab-grid-one .start-mode {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+.tab-grid-one .start-mode .sm-texts { flex: 1; min-width: 0; align-items: flex-start; }
+.tab-grid-one .start-mode .sm-icon { width: 40px; height: 40px; font-size: 17px; }
+.tab-page .start-chips .start-chip {
+  flex: 1 1 100%;
+  width: 100%;
+  justify-content: center;
+  padding: 11px 14px;
+  border-radius: 13px;
+}
+
+.chips-one { grid-template-columns: 1fr !important; }
+.tip-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed #ddc9a5;
+  background: rgba(255, 251, 240, 0.7);
+  margin-top: 2px;
+}
+.tip-label {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(168, 40, 40, 0.08);
+  color: #8b1a1a;
+  letter-spacing: 1px;
+}
+.tip-text {
+  flex: 1;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #7a6952;
+}
+html[data-theme="dark"] .tip-card {
+  background: rgba(36, 30, 21, 0.7) !important;
+  border-color: #3a3024 !important;
+}
+html[data-theme="dark"] .tip-label {
+  background: rgba(200, 80, 60, 0.16) !important;
+  color: #e08878 !important;
+}
+html[data-theme="dark"] .tip-text { color: #a89877 !important; }
+
+.tab-page .start-grid { grid-auto-rows: 1fr; }
+.tab-page .start-grid .start-mode { height: 100%; }
+
+/* 好友页动作与预览 */
+.tab-actions { display: flex; gap: 8px; width: 100%; margin-top: 2px; }
+.tab-action {
+  flex: 1;
+  padding: 11px 0;
+  border-radius: 13px;
+  border: 1px solid #dcc7a2;
+  background: #fffdf7;
+  color: #6d5330;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.tab-action-main {
+  background: linear-gradient(180deg, #a82828, #7d1414);
+  border-color: #6b1414;
+  color: #fdf3dd;
+  font-weight: 700;
+}
+.fr-preview { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+.fr-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid #e8d8bb;
+  background: #fffdf7;
+}
+.fr-av {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff8e6, #efd9ab);
+  border: 1px solid #c8a869;
+  color: #8b1a1a;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+}
+.fr-nm { flex: 1; min-width: 0; font-size: 13px; color: #3b2b18; }
+.fr-st { font-size: 10.5px; color: #9a8767; }
+.fr-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 11.5px;
+  color: #a2906f;
+  border-radius: 13px;
+  border: 1px dashed #ddc9a5;
+}
+html[data-theme="dark"] .tab-action {
+  background: #241e15 !important;
+  border-color: #3a3024 !important;
+  color: #d8c9ab !important;
+}
+html[data-theme="dark"] .tab-action-main {
+  background: linear-gradient(180deg, #a82828, #7d1414) !important;
+  border-color: #6b1414 !important;
+  color: #fdf3dd !important;
+}
+html[data-theme="dark"] .fr-item {
+  background: #241e15 !important;
+  border-color: #3a3024 !important;
+}
+html[data-theme="dark"] .fr-av {
+  background: radial-gradient(circle at 34% 28%, #3a3022, #241d13) !important;
+  border-color: #5a4a30 !important;
+  color: #e0b869 !important;
+}
+html[data-theme="dark"] .fr-nm { color: #eadcbf !important; }
+html[data-theme="dark"] .fr-st,
+html[data-theme="dark"] .fr-empty { color: #9d8e74 !important; border-color: #3a3024 !important; }
+
+/* 深色：主 CTA 保持红、chip 改深 */
+html[data-theme="dark"] .start-hero {
+  background: linear-gradient(160deg, #912121, #5d1010) !important;
+  border-color: #6b1414 !important;
+  color: #fdf3dd !important;
+}
+html[data-theme="dark"] .start-hero .sh-icon {
+  background: rgba(255, 246, 226, 0.14) !important;
+  border-color: rgba(255, 246, 226, 0.3) !important;
+  color: #fdf3dd !important;
+}
+html[data-theme="dark"] .start-chip {
+  background: #241e15 !important;
+  border-color: #3a3024 !important;
+  color: #d8c9ab !important;
+}
+html[data-theme="dark"] .lh-line2 b { color: #e0604c !important; }
+html[data-theme="dark"] .start-mode .sm-name { color: #eadcbf !important; }
 </style>
 <script>(function(){try{if(localStorage.getItem('zzxq_theme_v1')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
 </head>
@@ -4367,12 +4837,108 @@ html[data-theme="dark"] .ftab.active {
      ============================================================ -->
 <div id="start-screen">
   <div class="start-wrap">
-    <div class="lobby-top">
-      <span class="lobby-brand">周周象棋</span>
-      <span class="lobby-brand-sub">楚河汉界 · 一局定乾坤</span>
-    </div>
+      <div class="lobby-head">
+        <button class="lh-avatar" id="lh-avatar" type="button">周</button>
+        <div class="lh-main">
+          <div class="lh-line1">
+            <span class="lh-nick" id="lh-nick">未登录</span>
+            <span class="lh-rank" id="lh-rank">新手</span>
+          </div>
+          <div class="lh-line2"><b id="lh-points">0</b> 积分 · <span id="lh-record">0 胜 0 负</span></div>
+        </div>
+        <button class="lh-gear" id="lh-gear" type="button" aria-label="设置">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.1" stroke="currentColor" stroke-width="1.5"/><path d="M19.1 14.6a1.6 1.6 0 0 0 .32 1.77l.06.06a1.94 1.94 0 1 1-2.75 2.75l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V21a1.94 1.94 0 1 1-3.88 0v-.1a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a1.94 1.94 0 1 1-2.75-2.75l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H3a1.94 1.94 0 1 1 0-3.88h.1a1.6 1.6 0 0 0 1.46-1.05 1.6 1.6 0 0 0-.32-1.77l-.06-.06a1.94 1.94 0 1 1 2.75-2.75l.06.06a1.6 1.6 0 0 0 1.77.32H9a1.6 1.6 0 0 0 .97-1.47V3a1.94 1.94 0 1 1 3.88 0v.1a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a1.94 1.94 0 1 1 2.75 2.75l-.06.06a1.6 1.6 0 0 0-.32 1.77V9a1.6 1.6 0 0 0 1.47.97H21a1.94 1.94 0 1 1 0 3.88h-.1a1.6 1.6 0 0 0-1.47.97z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
 
-    <div class="lobby-card" id="lobby-card" role="button" tabindex="0">
+      <div class="tab-pages">
+        <section class="tab-page active" data-tabpage="game">
+          <button class="start-hero" data-start-mode="match" type="button">
+      <span class="sh-icon">匹</span>
+      <span class="sh-texts">
+        <span class="sh-name">快速匹配</span>
+        <span class="sh-desc" id="sh-desc">真人 5 分钟快棋 · 等不到自动排电脑</span>
+      </span>
+      <span class="sh-go">›</span>
+    </button>
+          <div class="start-grid tab-grid-one">
+            <button class="start-mode" data-start-mode="pve" type="button">
+        <span class="sm-icon">AI</span>
+        <span class="sm-texts">
+          <span class="sm-name">AI 对战</span>
+          <span class="sm-desc">选难度练一局</span>
+        </span>
+      </button>
+          </div>
+          <div class="start-chips chips-one">
+            <button class="start-chip" data-start-mode="pvp" type="button"><span>双</span>本机双人</button>
+          </div>
+          <div class="tip-card">
+            <span class="tip-label">棋谚</span>
+            <span class="tip-text" id="tip-text">马走日，象走田，车走直路炮翻山。</span>
+          </div>
+        </section>
+
+        <section class="tab-page" data-tabpage="learn">
+          <div class="tab-block-title">学棋 · 由浅入深</div>
+          <div class="start-grid">
+            <button class="start-mode" data-start-mode="challenge" type="button">
+        <span class="sm-icon">关</span>
+        <span class="sm-texts">
+          <span class="sm-name">杀法闯关</span>
+          <span class="sm-desc">28 关逐步解</span>
+        </span>
+      </button>
+            <button class="start-mode" data-start-mode="atlas" type="button">
+        <span class="sm-icon st-icon-svg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3.5" y="4" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M3.5 10.5h17M9.2 4v15.5M14.8 4v15.5" stroke="currentColor" stroke-width="1.15"/>
+            <circle cx="12" cy="7.3" r="1.5" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="sm-texts">
+          <span class="sm-name">杀法&布局</span>
+          <span class="sm-desc">棋谱与图鉴</span>
+        </span>
+      </button>
+            <button class="start-mode" data-start-mode="practice" type="button">
+        <span class="sm-icon">练</span>
+        <span class="sm-texts">
+          <span class="sm-name">图鉴练习</span>
+          <span class="sm-desc">照着谱子摆</span>
+        </span>
+      </button>
+            <button class="start-mode" data-start-mode="watch" type="button">
+              <span class="sm-icon">观</span>
+              <span class="sm-texts">
+                <span class="sm-name">名局观战</span>
+                <span class="sm-desc">看高手怎么下</span>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section class="tab-page" data-tabpage="friend">
+          <div class="tab-block-title">好友与邀请</div>
+          <button class="tab-card" id="tab-friend-open" type="button">
+            <span class="tc-icon">友</span>
+            <span class="tc-texts">
+              <span class="tc-name">好友中心</span>
+              <span class="tc-desc" id="tab-friend-desc">加好友 · 处理申请 · 接收对局邀请</span>
+            </span>
+            <span class="tc-go">›</span>
+          </button>
+          <div class="tab-actions">
+            <button class="tab-action" id="tab-copy-id" type="button">复制我的 ID</button>
+            <button class="tab-action tab-action-main" id="tab-invite-friend" type="button">添加好友</button>
+          </div>
+          <div class="fr-preview" id="tab-fr-preview"></div>
+          <div class="tab-note">你的玩家 ID <b id="tab-my-uid">------</b>，发给好友就能互加</div>
+        </section>
+
+        <section class="tab-page" data-tabpage="me">
+              <div class="lobby-card" id="lobby-card" role="button" tabindex="0">
       <i class="lobby-dot" id="lobby-dot" style="display:none;">0</i>
       <div class="lobby-avatar">周</div>
       <div class="lobby-main">
@@ -4391,58 +4957,32 @@ html[data-theme="dark"] .ftab.active {
         <div class="lobby-progress"><i id="lobby-progress"></i></div>
       </div>
     </div>
+          <div class="tab-list">
+            <button class="start-chip" data-start-mode="settings" type="button"><span>设</span>设置</button>
+            <button class="start-chip start-chip-install" id="btn-install-tip" type="button"><span>＋</span>添加到桌面</button>
+            <button class="tab-row tab-row-danger" id="tab-logout" type="button">退出登录</button>
+          </div>
+        </section>
+      </div>
 
-    <button class="start-hero" data-start-mode="match" type="button">
-      <span class="sh-icon">匹</span>
-      <span class="sh-texts">
-        <span class="sh-name">快速匹配</span>
-        <span class="sh-desc" id="sh-desc">真人 5 分钟快棋 · 等不到自动排电脑</span>
-      </span>
-      <span class="sh-go">›</span>
-    </button>
-
-    <div class="start-grid">
-      <button class="start-mode" data-start-mode="pve" type="button">
-        <span class="sm-icon">AI</span>
-        <span class="sm-texts">
-          <span class="sm-name">AI 对战</span>
-          <span class="sm-desc">选难度练一局</span>
-        </span>
-      </button>
-      <button class="start-mode" data-start-mode="challenge" type="button">
-        <span class="sm-icon">关</span>
-        <span class="sm-texts">
-          <span class="sm-name">杀法闯关</span>
-          <span class="sm-desc">28 关逐步解</span>
-        </span>
-      </button>
-      <button class="start-mode" data-start-mode="atlas" type="button">
-        <span class="sm-icon st-icon-svg" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <rect x="3.5" y="4" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M3.5 10.5h17M9.2 4v15.5M14.8 4v15.5" stroke="currentColor" stroke-width="1.15"/>
-            <circle cx="12" cy="7.3" r="1.5" fill="currentColor"/>
-          </svg>
-        </span>
-        <span class="sm-texts">
-          <span class="sm-name">杀法&布局</span>
-          <span class="sm-desc">棋谱与图鉴</span>
-        </span>
-      </button>
-      <button class="start-mode" data-start-mode="practice" type="button">
-        <span class="sm-icon">练</span>
-        <span class="sm-texts">
-          <span class="sm-name">图鉴练习</span>
-          <span class="sm-desc">照着谱子摆</span>
-        </span>
-      </button>
-    </div>
-
-    <div class="start-chips">
-      <button class="start-chip" data-start-mode="pvp" type="button"><span>双</span>本机双人</button>
-      <button class="start-chip" data-start-mode="watch" type="button"><span>观</span>名局观战</button>
-      <button class="start-chip" data-start-mode="settings" type="button"><span>设</span>设置</button>
-      <button class="start-chip start-chip-install" id="btn-install-tip" type="button"><span>＋</span>加桌面</button>
+      <nav class="tabbar">
+        <button class="tabbar-item active" data-tab="game" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>对局</span>
+        </button>
+        <button class="tabbar-item" data-tab="learn" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 6.6C10 5 7.4 4.4 4 4.6v12.2c3.4-.2 6 .4 8 2 2-1.6 4.6-2.2 8-2V4.6c-3.4-.2-6 .4-8 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6.6v12.2" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>学棋</span>
+        </button>
+        <button class="tabbar-item" data-tab="friend" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8.4" r="3.2" stroke="currentColor" stroke-width="1.5"/><path d="M3.2 19.2c.6-3 2.9-4.8 5.8-4.8s5.2 1.8 5.8 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M16.4 6.2a3 3 0 0 1 0 5.6M18.4 19.2c-.2-1.7-.7-3-1.6-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>好友</span>
+        </button>
+        <button class="tabbar-item" data-tab="me" type="button">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.2" r="3.6" stroke="currentColor" stroke-width="1.5"/><path d="M4.6 19.6c.7-3.4 3.7-5.4 7.4-5.4s6.7 2 7.4 5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>我的</span>
+        </button>
+      </nav>
     </div>
   </div>
 </div>
@@ -4602,7 +5142,7 @@ html[data-theme="dark"] .ftab.active {
     </div>
 
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.4.6 · 2026-12-16</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.5.1 · 2026-12-16</div>
   </div>
 </div>
 
@@ -4653,10 +5193,12 @@ html[data-theme="dark"] .ftab.active {
      ============================================================ -->
 <div class="modal-overlay" id="modal-account">
   <div class="modal account-modal">
+    <div class="gate-brand">周周象棋<span>楚河汉界 · 一局定乾坤</span></div>
     <div class="online-head">
       <h2 id="acc-title">登录</h2>
       <button class="btn-close" id="btn-acc-close" aria-label="关闭">×</button>
     </div>
+    <div class="gate-tip" style="display:none;">登录后开始对弈 · 战绩、段位、好友都记在这个账号上</div>
     <div class="acc-tabs">
       <button class="acc-tab active" id="tab-login" data-acc="login">登录</button>
       <button class="acc-tab" id="tab-register" data-acc="register">注册新账号</button>
@@ -11679,6 +12221,8 @@ window.XQ = {
     _hideAll: function() {
       if (this.startEl) this.startEl.classList.add('hidden');
       for (var k in this.modals) {
+        // 登录门开着时，任何界面切换都不能把它关掉
+        if (k === 'account' && authGateOn) continue;
         if (this.modals[k]) this.modals[k].classList.remove('show');
       }
     },
@@ -11688,6 +12232,10 @@ window.XQ = {
       }
     },
     openStart: function() {
+      if (typeof loggedIn === 'function' && !loggedIn()) {
+        openAccountModal('login', { gate: true });
+        return;
+      }
       this._runCleanup();
       this._hideAll();
       if (this.startEl) this.startEl.classList.remove('hidden');
@@ -11703,6 +12251,7 @@ window.XQ = {
       this.current = name;
     },
     close: function() {
+      if (this.current === 'account' && authGateOn) return;
       this._runCleanup();
       this._hideAll();
       this.current = null;
@@ -13783,6 +14332,7 @@ window.XQ = {
 
   // 安卓 App 内的系统返回键：先关弹窗，再回主界面，主界面时退出
   window.__appBack = function () {
+    if (authGateOn) { try { window.Capacitor.Plugins.App.exitApp(); } catch (e) {} return; }
     if (Screen.current && Screen.current !== 'start') { Screen.close(); return; }
     if (menuOpen) {
       try { window.Capacitor.Plugins.App.exitApp(); } catch (e) {}
@@ -14001,12 +14551,24 @@ window.XQ = {
     else { dot.style.display = 'none'; }
   }
 
-  function openAccountModal(mode) {
+  var authGateOn = false;
+  function openAccountModal(mode, opts) {
+    opts = opts || {};
+    authGateOn = !!opts.gate;
+    var accEl = document.getElementById('modal-account');
+    if (accEl) accEl.classList.toggle('gate', authGateOn);
     setAccMode(mode || 'login');
     setAccMsg('');
     Screen.openModal('account');
     // 背后保留大厅，避免露出空棋盘
     if (els.startScreen) els.startScreen.classList.remove('hidden');
+  }
+
+  // 关掉登录门（登录成功后调用）
+  function exitAuthGate() {
+    authGateOn = false;
+    var accEl = document.getElementById('modal-account');
+    if (accEl) accEl.classList.remove('gate');
   }
 
   function setAccMode(mode) {
@@ -14084,6 +14646,7 @@ window.XQ = {
         mergeRankOnLogin();
         startAuthTimers();
         setTimeout(function () {
+          exitAuthGate();
           Screen.close();
           showStartScreen();
           renderAccountBits();
@@ -14127,7 +14690,7 @@ window.XQ = {
 
   // ---- 好友中心 ----
   function openFriendsModal(tab) {
-    if (!loggedIn()) { openAccountModal('login'); return; }
+    if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
     frTab = tab || (frData.incoming.length ? 'req' : 'list');
     auth.frAutoReq = frTab === 'req';
     renderFriendsTabs();
@@ -14260,7 +14823,7 @@ window.XQ = {
 
   // ---- 好友约战：建房后把房号发给好友 ----
   function inviteFriendToGame(uid, nick) {
-    if (!loggedIn()) { openAccountModal('login'); return; }
+    if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
     Screen.close();
     matchSetup.target = 'online';
     matchSetup.inviteTo = uid;
@@ -14367,6 +14930,109 @@ window.XQ = {
     return { name: cur.name, idx: idx, next: next, progress: progress, stars: stars };
   }
 
+
+  // 每日棋谚：按日期固定一条
+  var CHESS_TIPS = [
+    '马走日，象走田，车走直路炮翻山。',
+    '宁可失一子，不可失一先。',
+    '车不落险地，炮不轻发。',
+    '开局炮胜马，残局马胜炮。',
+    '将帅不照面，照面必败局。',
+    '弃子争先，胜过恋子保子。',
+    '三步不出车，必然要输棋。',
+    '兵贵神速，抢先入局者胜。',
+    '中路突破，两翼齐飞。',
+    '残局多一兵，胜似一车强。'
+  ];
+  function renderDailyTip() {
+    var el = document.getElementById('tip-text');
+    if (!el) return;
+    var d = new Date();
+    var seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+    el.textContent = CHESS_TIPS[seed % CHESS_TIPS.length];
+  }
+
+  function renderFriendPreview() {
+    var box = document.getElementById('tab-fr-preview');
+    if (!box) return;
+    var list = (frData && frData.friends) ? frData.friends : [];
+    if (!list.length) {
+      box.innerHTML = '<div class="fr-empty">还没有好友 · 把玩家 ID 发给棋友，或输入对方 ID 添加</div>';
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < Math.min(3, list.length); i++) {
+      var f = list[i];
+      var nm = f.nickname || f.nick || '棋友';
+      html += '<div class="fr-item">'
+        + '<span class="fr-av">' + nm.charAt(0) + '</span>'
+        + '<span class="fr-nm">' + nm + '</span>'
+        + '<span class="fr-st">' + (f.online ? '在线' : '离线') + '</span>'
+        + '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  // ============ 大厅四页签 ============
+  var lobbyTab = 'game';
+  function switchLobbyTab(name) {
+    if (!name) return;
+    lobbyTab = name;
+    var pages = document.querySelectorAll('#start-screen .tab-page');
+    for (var i = 0; i < pages.length; i++) {
+      pages[i].classList.toggle('active', pages[i].getAttribute('data-tabpage') === name);
+    }
+    var items = document.querySelectorAll('#start-screen .tabbar-item');
+    for (var k = 0; k < items.length; k++) {
+      items[k].classList.toggle('active', items[k].getAttribute('data-tab') === name);
+    }
+    var wrap = document.querySelector('#start-screen .start-wrap');
+    if (wrap) wrap.scrollTop = 0;
+    if (name === 'friend' && typeof renderFriendPreview === 'function') renderFriendPreview();
+    var head = document.querySelector('#start-screen .lobby-head');
+    if (head) head.style.display = (name === 'me') ? 'none' : '';
+  }
+
+  function bindLobbyTabs() {
+    var items = document.querySelectorAll('#start-screen .tabbar-item');
+    for (var i = 0; i < items.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          sfx('click');
+          switchLobbyTab(btn.getAttribute('data-tab'));
+        });
+      })(items[i]);
+    }
+    var av = document.getElementById('lh-avatar');
+    if (av) av.addEventListener('click', function () { sfx('click'); switchLobbyTab('me'); });
+    var gear = document.getElementById('lh-gear');
+    if (gear) gear.addEventListener('click', function () { sfx('click'); startFromMenu('settings'); });
+    var fr = document.getElementById('tab-friend-open');
+    if (fr) fr.addEventListener('click', function () {
+      sfx('click');
+      if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
+      openFriendsModal('list');
+    });
+    var cid = document.getElementById('tab-copy-id');
+    if (cid) cid.addEventListener('click', function () {
+      sfx('click');
+      if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
+      copyText(auth.user.uid, '玩家 ID 已复制，发给好友就能加你');
+    });
+    var inv = document.getElementById('tab-invite-friend');
+    if (inv) inv.addEventListener('click', function () {
+      sfx('click');
+      if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
+      openFriendsModal('add');
+    });
+    var lo = document.getElementById('tab-logout');
+    if (lo) lo.addEventListener('click', function () {
+      sfx('click');
+      var src = document.getElementById('fr-logout');
+      if (src) src.click();
+    });
+  }
+
   function renderLobbyProfile() {
     var r = ensureRecord();
     var info = rankInfo(r.points);
@@ -14388,6 +15054,31 @@ window.XQ = {
       elRate.textContent = total ? ('胜率 ' + Math.round(r.wins / total * 100) + '%') : '胜率 --';
     }
     if (elBar) elBar.style.width = (info.progress * 100).toFixed(1) + '%';
+
+    // 顶部身份条
+    var user = loggedIn() ? auth.user : null;
+    var nick = (user && user.nickname) ? user.nickname : '未登录';
+    var hn = document.getElementById('lh-nick');
+    var hr = document.getElementById('lh-rank');
+    var hp = document.getElementById('lh-points');
+    var hrec = document.getElementById('lh-record');
+    var hav = document.getElementById('lh-avatar');
+    if (hn) hn.textContent = nick;
+    if (hr) hr.textContent = info.name;
+    if (hp) hp.textContent = r.points;
+    if (hrec) hrec.textContent = elRec ? elRec.textContent : '';
+    if (hav) hav.textContent = nick.charAt(0);
+    var tUid = document.getElementById('tab-my-uid');
+    if (tUid) tUid.textContent = user ? user.uid : '------';
+    var fDesc = document.getElementById('tab-friend-desc');
+    if (fDesc) {
+      var nf = frData && frData.friends ? frData.friends.length : 0;
+      var nr = frData && frData.incoming ? frData.incoming.length : 0;
+      fDesc.textContent = loggedIn()
+        ? (nf + ' 位好友' + (nr ? ' · ' + nr + ' 条新申请' : ' · 处理申请与邀请'))
+        : '登录后可加好友、约战';
+    }
+    if (typeof renderFriendPreview === 'function') renderFriendPreview();
     renderAccountBits();
   }
 
@@ -14442,6 +15133,10 @@ window.XQ = {
   }
 
   function startFromMenu(mode) {
+    if (mode !== 'settings' && !loggedIn()) {
+      openAccountModal('login', { gate: true });
+      return;
+    }
     var now = Date.now();
     if (now < menuClickLockUntil) return;
     menuClickLockUntil = now + 350;
@@ -15378,7 +16073,7 @@ window.XQ = {
       var openCard = function() {
         sfx('click');
         if (loggedIn()) openFriendsModal();
-        else openAccountModal('login');
+        else openAccountModal('login', { gate: true });
       };
       card.addEventListener('click', openCard);
       card.addEventListener('keydown', function(e) {
@@ -15434,6 +16129,7 @@ window.XQ = {
         try { localStorage.removeItem('zzxq_last_online'); } catch (err) {}
         if (Screen.current === 'friends') Screen.close();
         showStartScreen();
+        openAccountModal('login', { gate: true });
         showToast('已退出登录，可重新注册或登录其他账号');
       });
     }
@@ -19118,6 +19814,8 @@ window.XQ = {
       renderAccountBits();
       if (loggedIn()) { startAuthTimers(); mergeRankOnLogin(); }
       bindEvents();
+      bindLobbyTabs();
+      renderDailyTip();
 
       // 断线重连：有未完成的对局就先接上（邀请链接优先，不恢复）
       var inviteRoom = getRoomFromUrl();
@@ -19127,6 +19825,11 @@ window.XQ = {
       if (inviteRoom) {
         showOnlinePanel();
         setTimeout(function() { joinOnlineRoom(inviteRoom); }, 250);
+      }
+
+      // 首启登录门：没登录过的人只能先登录
+      if (!loggedIn()) {
+        setTimeout(function () { openAccountModal('login', { gate: true }); }, 80);
       }
 
       // 隐藏加载屏
@@ -19192,7 +19895,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=13').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=15').catch(function () {});
   });
 })();
 </script>
