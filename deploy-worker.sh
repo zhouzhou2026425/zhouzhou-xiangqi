@@ -91,6 +91,35 @@ auto_db
 chmod 600 "$CONF" 2>/dev/null
 ok "配置已保存到 $CONF"
 
+# ---------- 可选：只执行一段 SQL（建表用）----------
+# 用法：bash deploy-worker.sh --sql cloudflare/schema-mail.sql
+if [ "${1:-}" = "--sql" ]; then
+  SQLFILE="${2:-}"
+  [ -f "$SQLFILE" ] || SQLFILE="$REPO/$SQLFILE"
+  if [ ! -f "$SQLFILE" ]; then bad "找不到 SQL 文件：${2:-}"; exit 1; fi
+  say "在 D1 上执行 $SQLFILE"
+  SQLJSON=$(python3 -c 'import json,sys;print(json.dumps({"sql":open(sys.argv[1],encoding="utf-8").read()}))' "$SQLFILE" 2>/dev/null)
+  if [ -z "${SQLJSON:-}" ]; then bad "需要 python3 来转义 SQL"; exit 1; fi
+  RESP=$(curl -s --max-time 60 -X POST \
+    "$API/accounts/$CF_ACCOUNT_ID/d1/database/$CF_DB_ID/query" \
+    -H "Authorization: Bearer $CF_API_TOKEN" \
+    -H "Content-Type: application/json" \
+    --data "$SQLJSON")
+  if printf '%s' "$RESP" | grep -q '"success":[[:space:]]*true'; then
+    ok "SQL 执行完成"
+    echo "  随便查一下表：" 
+    curl -s --max-time 30 -X POST "$API/accounts/$CF_ACCOUNT_ID/d1/database/$CF_DB_ID/query" \
+      -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
+      --data '{"sql":"SELECT name FROM sqlite_master WHERE type=\"table\" ORDER BY name"}' \
+      | python3 -c 'import json,sys;d=json.load(sys.stdin);print("  现有表:", ", ".join(r["name"] for r in d["result"][0]["results"]))' 2>/dev/null
+  else
+    bad "SQL 执行失败"
+    echo "$RESP" | head -c 500
+    exit 1
+  fi
+  exit 0
+fi
+
 WORKER="$REPO/cloudflare/worker.js"
 if [ ! -f "$WORKER" ]; then
   bad "找不到 $WORKER"

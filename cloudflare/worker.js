@@ -88,15 +88,65 @@ async function authUid(req, env) {
   return row ? uid : null;
 }
 
-function publicUser(u) {
+function publicUser(u, p) {
+  const prof = p || {};
   return {
     uid: u.uid,
     nickname: u.nickname,
     points: u.points || 0,
     rank: u.rank || '',
+    avatar: prof.avatar || '',
+    title: prof.title || '',
+    wins: prof.wins || 0,
+    losses: prof.losses || 0,
+    draws: prof.draws || 0,
     online: nowMs() - (u.last_seen || 0) < ONLINE_MS,
     lastSeen: u.last_seen || 0
   };
+}
+
+// ---- 玩家资料（头像/称号/战绩）----
+const TITLE_STEPS = [
+  { games: 50, rate: 0.70, name: '棋坛名宿' },
+  { games: 30, rate: 0.60, name: '象棋好手' },
+  { games: 15, rate: 0.00, name: '棋社常客' },
+  { games: 5,  rate: 0.00, name: '街头棋手' },
+  { games: 1,  rate: 0.00, name: '初出茅庐' }
+];
+function autoTitle(w, l, d) {
+  const games = w + l + d;
+  const rate = games ? w / games : 0;
+  for (const t of TITLE_STEPS) {
+    if (games >= t.games && rate >= t.rate) return t.name;
+  }
+  return '新手上路';
+}
+
+async function getProfile(env, uid) {
+  try {
+    const row = await env.DB.prepare('SELECT * FROM user_profile WHERE uid = ?1').bind(uid).first();
+    if (row) return row;
+  } catch (e) { /* 表还没建 */ }
+  return { uid: uid, avatar: '', title: '', wins: 0, losses: 0, draws: 0 };
+}
+
+async function ensureProfile(env, uid) {
+  try {
+    await env.DB.prepare('INSERT OR IGNORE INTO user_profile (uid, avatar, title, wins, losses, draws, updated_at) VALUES (?1, "", "", 0, 0, 0, ?2)')
+      .bind(uid, nowMs()).run();
+  } catch (e) { /* 忽略 */ }
+}
+
+async function adminKey(env) {
+  try {
+    const row = await env.DB.prepare("SELECT v FROM meta WHERE k = 'admin_key'").first();
+    return (row && row.v) || '';
+  } catch (e) { return ''; }
+}
+
+function isAdmin(req, key) {
+  const got = String(req.headers.get('X-Admin-Key') || '').trim();
+  return !!key && got === key;
 }
 
 async function isFriend(env, a, b) {
@@ -255,6 +305,20 @@ async function handle(req, env) {
     return json({ ok: true, uid: user.uid, token: await makeToken(env, user.uid), user: publicUser(user) });
   }
 
+  // ---- 版本与更新说明（公开，客户端启动时比对）----
+  if (path === '/api/notice' && req.method === 'GET') {
+    let ver = '', note = '', ts = 0;
+    try {
+      const rows = await env.DB.prepare("SELECT k, v FROM meta WHERE k IN ('latest_version','update_note','update_ts')").all();
+      for (const r of (rows.results || [])) {
+        if (r.k === 'latest_version') ver = r.v;
+        else if (r.k === 'update_note') note = r.v;
+        else if (r.k === 'update_ts') ts = Number(r.v) || 0;
+      }
+    } catch (e) { /* meta 表异常时也能返回空 */ }
+    return json({ ok: true, version: ver, note: note, ts: ts });
+  }
+
   // ---- 以下需要登录 ----
   const uid = await authUid(req, env);
   if (!uid) return json({ error: '请先登录' }, 401);
@@ -264,7 +328,8 @@ async function handle(req, env) {
   // ---- 我的资料 ----
   if (path === '/api/me' && req.method === 'GET') {
     const cnt = await env.DB.prepare('SELECT COUNT(*) AS c FROM friends WHERE a = ?1').bind(uid).first();
-    return json({ ok: true, user: publicUser(me), friends: (cnt && cnt.c) || 0 });
+    const prof = await getProfile(env, uid);
+    return json({ ok: true, user: publicUser(me, prof), friends: (cnt && cnt.c) || 0 });
   }
 
   // ---- 同步昵称/积分/段位 ----
@@ -307,7 +372,17 @@ async function handle(req, env) {
     const fl = await env.DB.prepare(
       'SELECT u.* FROM friends f JOIN users u ON u.uid = f.b WHERE f.a = ?1'
     ).bind(uid).all();
-    const friends = (fl.results || []).map(publicUser);
+    const base = fl.results || [];
+    let profMap = {};
+    try {
+      if (base.length) {
+        const ids = base.map(function (u) { return u.uid; });
+        const ph = ids.map(function (_, i) { return '?' + (i + 1); }).join(',');
+        const pr = await env.DB.prepare('SELECT * FROM user_profile WHERE uid IN (' + ph + ')').bind.apply(null, ids).all();
+        (pr.results || []).forEach(function (r) { profMap[r.uid] = r; });
+      }
+    } catch (e) { /* 表未建 */ }
+    const friends = base.map(function (u) { return publicUser(u, profMap[u.uid]); });
     friends.sort(function (a, b) {
       if (a.online !== b.online) return a.online ? -1 : 1;
       return b.lastSeen - a.lastSeen;
@@ -335,7 +410,13 @@ async function handle(req, env) {
     const id = String(url.searchParams.get('uid') || '').trim().toUpperCase();
     const u = await env.DB.prepare('SELECT * FROM users WHERE uid = ?1').bind(id).first();
     if (!u) return json({ error: '没有找到这个玩家 ID' }, 404);
-    return json({ ok: true, user: publicUser(u), isFriend: await isFriend(env, uid, id), isSelf: id === uid });
+    const pf = await getProfile(env, id);
+    const g = (pf.wins || 0) + (pf.losses || 0) + (pf.draws || 0);
+    return json({
+      ok: true, user: publicUser(u, pf), games: g,
+      winRate: g ? Math.round((pf.wins || 0) * 1000 / g) / 10 : 0,
+      isFriend: await isFriend(env, uid, id), isSelf: id === uid
+    });
   }
 
   // ---- 发好友申请 ----
@@ -440,6 +521,140 @@ async function handle(req, env) {
       minutes: inv.minutes,
       hostColor: inv.host_color
     });
+  }
+
+  // ---- 玩家资料卡（点赞头像看详情）----
+  if (path === '/api/player' && req.method === 'GET') {
+    const id = String(url.searchParams.get('uid') || '').trim().toUpperCase();
+    if (!id) return json({ error: '缺少玩家 ID' }, 400);
+    const u = await env.DB.prepare('SELECT * FROM users WHERE uid = ?1').bind(id).first();
+    if (!u) return json({ error: '没有找到这个玩家' }, 404);
+    const prof = await getProfile(env, id);
+    const games = (prof.wins || 0) + (prof.losses || 0) + (prof.draws || 0);
+    return json({
+      ok: true,
+      user: publicUser(u, prof),
+      games: games,
+      winRate: games ? Math.round((prof.wins || 0) * 1000 / games) / 10 : 0,
+      isFriend: await isFriend(env, uid, id),
+      isSelf: id === uid
+    });
+  }
+
+  // ---- 保存头像 ----
+  if (path === '/api/profile/avatar' && req.method === 'POST') {
+    const body = await readJson(req);
+    if (!body) return json({ error: '请求格式不对' }, 400);
+    const av = String(body.avatar || '');
+    // 允许：preset:N（内置头像）或 data:image/...;base64,... （自传图片，限 60KB）
+    if (av && !/^preset:\d{1,2}$/.test(av) && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(av)) {
+      return json({ error: '头像格式不支持' }, 400);
+    }
+    if (av.length > 80000) return json({ error: '头像太大了，换一张小一点的' }, 413);
+    await ensureProfile(env, uid);
+    await env.DB.prepare('UPDATE user_profile SET avatar = ?1, updated_at = ?2 WHERE uid = ?3').bind(av, nowMs(), uid).run();
+    return json({ ok: true, avatar: av });
+  }
+
+  // ---- 上报一局结果（计算胜率与称号）----
+  if (path === '/api/result' && req.method === 'POST') {
+    const body = await readJson(req);
+    if (!body) return json({ error: '请求格式不对' }, 400);
+    const r = String(body.result || '');
+    if (['win', 'loss', 'draw'].indexOf(r) < 0) return json({ error: '结果只能是 win/loss/draw' }, 400);
+    await ensureProfile(env, uid);
+    const prof = await getProfile(env, uid);
+    const w = (prof.wins || 0) + (r === 'win' ? 1 : 0);
+    const l = (prof.losses || 0) + (r === 'loss' ? 1 : 0);
+    const d = (prof.draws || 0) + (r === 'draw' ? 1 : 0);
+    const title = autoTitle(w, l, d);
+    await env.DB.prepare('UPDATE user_profile SET wins = ?1, losses = ?2, draws = ?3, title = ?4, updated_at = ?5 WHERE uid = ?6')
+      .bind(w, l, d, title, nowMs(), uid).run();
+    const games = w + l + d;
+    return json({
+      ok: true,
+      wins: w, losses: l, draws: d, title: title, games: games,
+      winRate: games ? Math.round(w * 1000 / games) / 10 : 0
+    });
+  }
+
+  // ---- 我的邮箱（广播 + 私信）----
+  if (path === '/api/mail' && req.method === 'GET') {
+    let list = [];
+    try {
+      const rows = await env.DB.prepare(
+        'SELECT m.id, m.title, m.body, m.from_name, m.ts, m.kind, ' +
+        'CASE WHEN r.uid IS NULL THEN 0 ELSE 1 END AS is_read ' +
+        'FROM mail m LEFT JOIN mail_read r ON r.mail_id = m.id AND r.uid = ?1 ' +
+        "WHERE m.kind = 'all' OR m.to_uid = ?1 ORDER BY m.ts DESC LIMIT 60"
+      ).bind(uid).all();
+      list = (rows.results || []).map(function (m) {
+        return {
+          id: m.id, title: m.title, body: m.body, from: m.from_name || '周周象棋',
+          ts: m.ts, kind: m.kind, read: !!m.is_read
+        };
+      });
+    } catch (e) { /* 表未建时返回空列表 */ }
+    const unread = list.filter(function (m) { return !m.read; }).length;
+    return json({ ok: true, mails: list, unread: unread });
+  }
+
+  // ---- 标记已读 ----
+  if (path === '/api/mail/read' && req.method === 'POST') {
+    const body = (await readJson(req)) || {};
+    try {
+      if (body.all === true) {
+        await env.DB.prepare(
+          'INSERT OR IGNORE INTO mail_read (uid, mail_id, ts) SELECT ?1, id, ?2 FROM mail WHERE kind = ?3 OR to_uid = ?1'
+        ).bind(uid, nowMs(), 'all').run();
+      } else {
+        const id = String(body.id || '');
+        if (!id) return json({ error: '缺少邮件 ID' }, 400);
+        await env.DB.prepare('INSERT OR IGNORE INTO mail_read (uid, mail_id, ts) VALUES (?1, ?2, ?3)')
+          .bind(uid, id, nowMs()).run();
+      }
+    } catch (e) { return json({ error: '邮件表还没建好' }, 500); }
+    return json({ ok: true });
+  }
+
+  // ---- 管理端：群发邮件（Termux 脚本用）----
+  if (path === '/api/admin/mail' && req.method === 'POST') {
+    const key = await adminKey(env);
+    if (!isAdmin(req, key)) return json({ error: '管理密钥不对' }, 403);
+    const body = await readJson(req);
+    if (!body) return json({ error: '请求格式不对' }, 400);
+    const title = String(body.title || '').trim().slice(0, 40);
+    const text = String(body.body || '').trim().slice(0, 4000);
+    if (!title) return json({ error: '标题不能为空' }, 400);
+    if (!text) return json({ error: '正文不能为空' }, 400);
+    const id = 'm' + nowMs().toString(36) + rndHex(3);
+    const to = String(body.to || '').trim().toUpperCase();
+    const kind = to ? 'one' : 'all';
+    await env.DB.prepare(
+      'INSERT INTO mail (id, kind, to_uid, title, body, from_name, ts) VALUES (?1,?2,?3,?4,?5,?6,?7)'
+    ).bind(id, kind, kind === 'one' ? to : '', title, text, '周周象棋', nowMs()).run();
+    const cnt = kind === 'all'
+      ? await env.DB.prepare('SELECT COUNT(*) AS c FROM users').first()
+      : null;
+    return json({ ok: true, id: id, to: kind === 'all' ? 'all' : to, receivers: cnt ? cnt.c : 1 });
+  }
+
+  // ---- 管理端：发布版本更新提示 ----
+  if (path === '/api/admin/notice' && req.method === 'POST') {
+    const key = await adminKey(env);
+    if (!isAdmin(req, key)) return json({ error: '管理密钥不对' }, 403);
+    const body = await readJson(req);
+    if (!body) return json({ error: '请求格式不对' }, 400);
+    const ver = String(body.version || '').trim().slice(0, 20);
+    const note = String(body.note || '').trim().slice(0, 1000);
+    if (!ver) return json({ error: '版本号不能为空' }, 400);
+    const ts = nowMs();
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('latest_version', ?1)").bind(ver),
+      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('update_note', ?1)").bind(note),
+      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('update_ts', ?1)").bind(String(ts))
+    ]);
+    return json({ ok: true, version: ver, note: note, ts: ts });
   }
 
   return json({ error: '接口不存在' }, 404);

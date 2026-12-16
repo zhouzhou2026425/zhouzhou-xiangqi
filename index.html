@@ -4933,6 +4933,114 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
   /* 每日残局：隐藏上下方玩家条，棋盘更紧凑 */
   body.daily-puzzle #side-bar-top,
   body.daily-puzzle #side-bar-bottom { display: none !important; }
+
+  /* ===== 头像 ===== */
+  .avt {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%; overflow: hidden; flex-shrink: 0; line-height: 1;
+    background: radial-gradient(circle at 34% 28%, #fff8e6, #efd9ab);
+    color: #8b1a1a; font-weight: 700;
+    border: 1px solid rgba(150, 116, 60, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 3px rgba(90, 61, 26, 0.16);
+  }
+  .avt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avt.clickable { cursor: pointer; }
+  .lh-avatar .avt { border: 0; box-shadow: none; }
+  .lobby-avatar { cursor: pointer; }
+  .lobby-avatar .avt { border: 0; box-shadow: none; border-radius: 13px; }
+  html[data-theme="dark"] .lobby-avatar .avt { border: 0; }
+
+  /* 资料卡 */
+  .pc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .pc-name { font-size: 17px; font-weight: 700; color: #3a2a16; }
+  .pc-title {
+    display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; color: #fff7e6;
+    background: linear-gradient(180deg, #c8332a, #97201a); vertical-align: middle;
+  }
+  .pc-meta { font-size: 12px; color: #8a7050; margin-top: 4px; }
+  .pc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
+  .pc-cell {
+    background: rgba(255, 250, 238, 0.78); border: 1px solid rgba(201, 184, 150, 0.6);
+    border-radius: 10px; padding: 8px 4px; text-align: center;
+  }
+  .pc-cell b { display: block; font-size: 16px; color: #8b1a1a; }
+  .pc-cell span { font-size: 11px; color: #8a7050; }
+
+  /* 头像选择 */
+  .avt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+  .avt-opt {
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 14px; padding: 6px; border: 2px solid transparent;
+    background: rgba(255, 250, 238, 0.72); cursor: pointer;
+  }
+  .avt-opt.on { border-color: #b8791f; box-shadow: 0 0 0 3px rgba(184, 121, 31, 0.16); }
+
+  /* 邮箱 */
+  .mail-item {
+    display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    background: rgba(255, 250, 238, 0.72); border: 1px solid rgba(201, 184, 150, 0.55);
+    margin-bottom: 8px;
+  }
+  .mail-item.unread { border-color: rgba(201, 184, 150, 0.55); background: #fff7eb; }
+  #mail-read-all, #mail-back {
+    font-size: 12px; padding: 0 14px; border-radius: 999px; width: auto;
+    flex: 0 0 auto; height: 30px; min-height: 0; line-height: 30px;
+  }
+  .mail-tools { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .mail-dot { width: 8px; height: 8px; border-radius: 50%; background: #c8332a; margin-top: 6px; flex-shrink: 0; }
+  .mail-tt { font-size: 13.5px; font-weight: 700; color: #3a2a16; }
+  .mail-sub { font-size: 11.5px; color: #8a7050; margin-top: 3px; }
+  .mail-body { white-space: pre-wrap; font-size: 13.5px; line-height: 1.75; color: #4a3820; margin: 12px 0; }
+
+  .mail-bell {
+    position: fixed; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom));
+    z-index: 90; width: 42px; height: 42px; border-radius: 50%;
+    transition: bottom 0.18s ease;
+    border: 1px solid #c9b896; background: rgba(255, 250, 238, 0.95);
+    align-items: center; justify-content: center; font-size: 17px; color: #8b6a3a;
+    box-shadow: 0 2px 8px rgba(90, 61, 26, 0.16); cursor: pointer; display: none; padding: 0;
+  }
+  .mail-bell.show { display: flex; }
+  body.notice-open .mail-bell.show { bottom: calc(196px + env(safe-area-inset-bottom)); }
+  .mail-bell .bell-dot {
+    position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; border-radius: 9px;
+    background: #c8332a; color: #fff; font-size: 10px; line-height: 17px; text-align: center; padding: 0 4px;
+  }
+
+  .notice-bar {
+    position: fixed; left: 10px; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom));
+    z-index: 1250; display: none; padding: 11px 13px; border-radius: 13px;
+    background: linear-gradient(180deg, #fff9ea, #f6e6c6); border: 1px solid #cfab6a;
+    box-shadow: 0 8px 22px rgba(80, 48, 12, 0.22); font-size: 12.5px; color: #5a4020; line-height: 1.6;
+  }
+  .notice-bar.show { display: block; }
+  .notice-bar b { color: #8b1a1a; display: block; margin-bottom: 2px; font-size: 13px; }
+  .notice-bar .nb-close { position: absolute; right: 8px; top: 6px; border: 0; background: transparent; font-size: 15px; color: #a08060; padding: 4px 6px; }
+
+  /* 聊天头像 */
+  .chat-line { display: flex; align-items: flex-end; gap: 6px; margin: 6px 0; }
+  .chat-line.self { justify-content: flex-end; }
+  .chat-peer {
+    margin-left: auto; margin-right: 8px; display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid rgba(201, 184, 150, 0.8); background: rgba(255, 250, 238, 0.8);
+    border-radius: 999px; padding: 2px 9px 2px 3px; font-size: 11.5px; color: #7d5c2e;
+    font-family: inherit; cursor: pointer; max-width: 140px;
+  }
+  .chat-peer span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-theme="dark"] .chat-peer { background: #3a3222; border-color: #5b4a30; color: #dcc9a4; }
+
+  html[data-theme="dark"] .pc-name { color: #e8dbc2; }
+  html[data-theme="dark"] .pc-cell { background: rgba(58, 48, 32, 0.72); border-color: #5b4a30; }
+  html[data-theme="dark"] .pc-cell b { color: #e9a79c; }
+  html[data-theme="dark"] .mail-item { background: rgba(52, 44, 30, 0.8); border-color: #54452c; }
+  html[data-theme="dark"] .mail-item.unread { background: rgba(70, 46, 30, 0.9); border-color: #a8443a; }
+  html[data-theme="dark"] .mail-tt { color: #efe3cb; }
+  html[data-theme="dark"] .mail-body { color: #ddcfb4; }
+  html[data-theme="dark"] .mail-bell { background: rgba(48, 40, 27, 0.95); border-color: #5b4a30; color: #dcc9a4; }
+  html[data-theme="dark"] .notice-bar { background: linear-gradient(180deg, #3b3222, #2c2619); border-color: #6b5636; color: #dcccb0; }
+  html[data-theme="dark"] .notice-bar b { color: #e9a79c; }
+  html[data-theme="dark"] .avt-opt { background: rgba(52, 44, 30, 0.8); }
 </style>
 <script>(function(){try{if(localStorage.getItem('zzxq_theme_v1')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
 </head>
@@ -5082,7 +5190,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
         <section class="tab-page" data-tabpage="me">
               <div class="lobby-card" id="lobby-card" role="button" tabindex="0">
       <i class="lobby-dot" id="lobby-dot" style="display:none;">0</i>
-      <div class="lobby-avatar">周</div>
+      <div class="lobby-avatar" id="me-avatar-slot">周</div>
       <div class="lobby-main">
         <div class="lobby-row1">
           <span class="lobby-nick" id="lobby-nick">周周棋友</span>
@@ -5100,6 +5208,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
       </div>
     </div>
           <div class="tab-list">
+            <button class="start-chip" id="me-mail-entry" type="button"><span>邮</span>我的邮箱</button>
             <button class="start-chip" data-start-mode="settings" type="button"><span>设</span>设置</button>
             <button class="start-chip start-chip-install" id="btn-install-tip" type="button"><span>＋</span>添加到桌面</button>
             <button class="tab-row tab-row-danger" id="tab-logout" type="button">退出登录</button>
@@ -5300,7 +5409,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
     </div>
 
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.5.3 · 2026-12-16</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.6.0 · 2026-12-16</div>
   </div>
 </div>
 
@@ -5622,6 +5731,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
     <div class="chat-modal">
       <div class="chat-header">
         <span class="chat-title">对局聊天</span>
+        <button class="chat-peer" id="chat-peer" type="button"><span id="chat-peer-ava"></span><span id="chat-peer-name">对手</span></button>
         <button class="chat-close" id="btn-chat-close" aria-label="关闭聊天">×</button>
       </div>
       <div class="chat-log" id="chat-log"></div>
@@ -14662,7 +14772,11 @@ window.XQ = {
 
   function applyAuthUser(u) {
     if (!u) return;
-    auth.user = { uid: u.uid, nickname: u.nickname, points: u.points || 0, rank: u.rank || '' };
+    auth.user = {
+      uid: u.uid, nickname: u.nickname, points: u.points || 0, rank: u.rank || '',
+      avatar: u.avatar || '', title: u.title || '',
+      wins: u.wins || 0, losses: u.losses || 0, draws: u.draws || 0
+    };
     saveAuth();
     renderLobbyProfile();
   }
@@ -15422,7 +15536,7 @@ window.XQ = {
     if (hr) hr.textContent = info.name;
     if (hp) hp.textContent = r.points;
     if (hrec) hrec.textContent = elRec ? elRec.textContent : '';
-    if (hav) hav.textContent = nick.charAt(0);
+    if (hav) hav.innerHTML = avatarHTML(user || { nickname: nick }, 40);
     var tUid = document.getElementById('tab-my-uid');
     if (tUid) tUid.textContent = user ? user.uid : '------';
     var fDesc = document.getElementById('tab-friend-desc');
@@ -15433,6 +15547,9 @@ window.XQ = {
         ? (nf + ' 位好友' + (nr ? ' · ' + nr + ' 条新申请' : ' · 处理申请与邀请'))
         : '登录后可加好友、约战';
     }
+    var meAv = document.getElementById('me-avatar-slot');
+    if (meAv) meAv.innerHTML = avatarHTML(user || { nickname: nick }, 48);
+    setBell(mailCache.unread || 0, loggedIn());
     if (typeof renderFriendPreview === 'function') renderFriendPreview();
     if (typeof renderDailyCard === 'function') renderDailyCard();
     renderAccountBits();
@@ -15780,8 +15897,19 @@ window.XQ = {
     online.resyncing = false;
   }
 
+  function myCard() {
+    if (!loggedIn()) return null;
+    var u = auth.user || {};
+    return { uid: u.uid, nickname: u.nickname, avatar: u.avatar || '', title: u.title || '' };
+  }
+
   function sendRelay(obj) {
     if (!online.ws || !online.code) return;
+    // 每条中继消息顺带自己的资料，对手收到后点聊天头像就能看资料卡
+    if (obj && !obj.me) {
+      var me = myCard();
+      if (me) obj.me = me;
+    }
     try { online.ws.send(JSON.stringify(obj)); } catch (e) {}
   }
 
@@ -16609,6 +16737,11 @@ window.XQ = {
     if (msg.from && msg.from === online.clientId) return;
     online.lastPeerAt = Date.now();
     online.offlineNotice = false;
+    if (msg.me && msg.me.uid) {
+      var changed = !online.peerProfile || online.peerProfile.uid !== msg.me.uid;
+      online.peerProfile = msg.me;
+      if (changed) { try { renderChatPeer(); } catch (e) {} }
+    }
 
     if (msg.type === 'join') {
       if (online.code && online.color === (online.config && online.config.hostColor || 'red')) {
@@ -17395,13 +17528,39 @@ window.XQ = {
     els.chatLog.textContent = '';
     for (var i = 0; i < state.chat.length; i++) {
       var msg = state.chat[i];
+      var mine = msg.color === online.color;
+      var line = document.createElement('div');
+      line.className = 'chat-line' + (mine ? ' self' : '');
+      if (!mine) {
+        var avWrap = document.createElement('span');
+        avWrap.className = 'chat-ava';
+        avWrap.innerHTML = avatarHTML(online.peerProfile || {}, 30, 'clickable');
+        var avNode = avWrap.firstChild;
+        if (avNode) avNode.addEventListener('click', function () { openPlayerCard(online.peerProfile || {}); });
+        line.appendChild(avWrap);
+      }
       var bubble = document.createElement('div');
-      bubble.className = 'chat-bubble ' + (msg.color === online.color ? 'self' : 'peer');
+      bubble.className = 'chat-bubble ' + (mine ? 'self' : 'peer');
       bubble.textContent = msg.text;
-      els.chatLog.appendChild(bubble);
+      line.appendChild(bubble);
+      els.chatLog.appendChild(line);
     }
     els.chatLog.scrollTop = els.chatLog.scrollHeight;
+    renderChatPeer();
     renderChatBadge();
+  }
+
+  // 聊天窗口顶部的对手信息（可点开资料卡）
+  function renderChatPeer() {
+    var box = document.getElementById('chat-peer');
+    var nameEl = document.getElementById('chat-peer-name');
+    var avEl = document.getElementById('chat-peer-ava');
+    if (!box) return;
+    var p = online.peerProfile;
+    if (!p || !p.uid) { box.style.display = 'none'; return; }
+    box.style.display = '';
+    if (nameEl) nameEl.textContent = p.nickname || '对手';
+    if (avEl) avEl.innerHTML = avatarHTML(p, 20);
   }
 
   function openChat() {
@@ -18235,6 +18394,7 @@ window.XQ = {
 
   function finishResult(result) {
     state.gameResult = result;
+    try { reportOnlineResult(result); } catch (e) {}
     // 对局已经结束，不再需要断线恢复的快照
     clearLiveGame();
     state.killInfo = null;
@@ -20172,6 +20332,7 @@ window.XQ = {
       bindEvents();
       bindLobbyTabs();
       renderDailyTip();
+      try { initSocialUI(); } catch (e) { console.warn('社交模块初始化失败', e); }
 
       // 断线重连：有未完成的对局就先接上（邀请链接优先，不恢复）
       var inviteRoom = getRoomFromUrl();
@@ -20209,6 +20370,416 @@ window.XQ = {
   }
 
   // 调试接口：暴露 state 供测试/控制台使用
+
+  // ============================================================
+  // 头像 · 玩家资料卡 · 邮箱 · 版本提示
+  // ============================================================
+  var AVATAR_PRESETS = [
+    { ch: '♟', bg: 'linear-gradient(160deg,#f8eed6,#e2c793)', fg: '#3a2a16' },
+    { ch: '♞', bg: 'linear-gradient(160deg,#f2e1c0,#c9a86f)', fg: '#2f2a20' },
+    { ch: '♜', bg: 'linear-gradient(160deg,#ffe6dc,#e9a892)', fg: '#8b1a1a' },
+    { ch: '♚', bg: 'linear-gradient(160deg,#e7ecf5,#a8b6cc)', fg: '#2a3550' },
+    { ch: '🐴', bg: 'linear-gradient(160deg,#fdf3d8,#efd79f)', fg: '#5a4020' },
+    { ch: '🐯', bg: 'linear-gradient(160deg,#ffe6c9,#f0b876)', fg: '#6b3a12' },
+    { ch: '🐼', bg: 'linear-gradient(160deg,#f6f8fa,#d5dae0)', fg: '#333a3f' },
+    { ch: '⚡', bg: 'linear-gradient(160deg,#fff3c4,#f5cf5a)', fg: '#7a5200' },
+    { ch: '🔥', bg: 'linear-gradient(160deg,#ffd9c0,#ef8a54)', fg: '#7a2a08' },
+    { ch: '🌟', bg: 'linear-gradient(160deg,#e9f4ff,#a9cdf0)', fg: '#1f4a70' },
+    { ch: '🍀', bg: 'linear-gradient(160deg,#e6f5df,#a8d59a)', fg: '#1f5c1c' },
+    { ch: '🎯', bg: 'linear-gradient(160deg,#f1e6ff,#c3a8ea)', fg: '#3d2a63' }
+  ];
+
+  function avEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // 头像 HTML：自传图 / 内置图案 / 昵称首字
+  function avatarHTML(u, size, cls) {
+    size = size || 40;
+    var av = (u && u.avatar) || '';
+    var name = (u && u.nickname) || '棋';
+    var st = 'width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.46) + 'px;';
+    var extra = cls ? ' ' + cls : '';
+    if (/^data:image\//.test(av)) {
+      return '<span class="avt' + extra + '" style="' + st + '"><img src="' + av + '" alt=""></span>';
+    }
+    var m = /^preset:(\d{1,2})$/.exec(av);
+    if (m && AVATAR_PRESETS[Number(m[1])]) {
+      var pr = AVATAR_PRESETS[Number(m[1])];
+      return '<span class="avt' + extra + '" style="' + st + 'background:' + pr.bg + ';color:' + pr.fg + '">' + pr.ch + '</span>';
+    }
+    return '<span class="avt' + extra + '" style="' + st + '">' + avEsc(name.slice(0, 1)) + '</span>';
+  }
+
+  var avDraft = '';
+  function openAvatarEditor() {
+    if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
+    avDraft = (auth.user && auth.user.avatar) || '';
+    renderAvtGrid();
+    var m = document.getElementById('modal-avatar');
+    if (m) m.classList.add('show');
+  }
+
+  function renderAvtGrid() {
+    var g = document.getElementById('avt-grid');
+    if (!g) return;
+    var h = '';
+    for (var i = 0; i < AVATAR_PRESETS.length; i++) {
+      var pr = AVATAR_PRESETS[i];
+      h += '<div class="avt-opt' + (avDraft === 'preset:' + i ? ' on' : '') + '" data-av="preset:' + i + '">'
+        + '<span class="avt" style="width:46px;height:46px;font-size:21px;background:' + pr.bg + ';color:' + pr.fg + '">' + pr.ch + '</span></div>';
+    }
+    if (/^data:image\//.test(avDraft)) {
+      h += '<div class="avt-opt on" data-av="__cur"><span class="avt" style="width:46px;height:46px"><img src="' + avDraft + '" alt=""></span></div>';
+    }
+    g.innerHTML = h;
+    var opts = g.querySelectorAll('.avt-opt');
+    for (var k = 0; k < opts.length; k++) {
+      (function (el) {
+        el.addEventListener('click', function () {
+          var v = el.getAttribute('data-av');
+          if (v !== '__cur') avDraft = v;
+          sfx('click');
+          renderAvtGrid();
+        });
+      })(opts[k]);
+    }
+  }
+
+  function readImageToAvatar(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var size = 128;
+        var cv = document.createElement('canvas');
+        cv.width = size; cv.height = size;
+        var ctx = cv.getContext('2d');
+        var side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        var data = cv.toDataURL('image/jpeg', 0.82);
+        if (data.length > 70000) data = cv.toDataURL('image/jpeg', 0.6);
+        avDraft = data;
+        renderAvtGrid();
+        showToast('图片已选好，点「保存」生效');
+      };
+      img.onerror = function () { showToast('这张图读不出来，换一张试试'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveAvatarDraft() {
+    if (!loggedIn()) return;
+    apiFetch('/api/profile/avatar', { method: 'POST', body: { avatar: avDraft } })
+      .then(function (res) {
+        if (auth.user) {
+          auth.user.avatar = (res && res.avatar) || avDraft;
+          saveAuth();
+        }
+        renderLobbyProfile();
+        var m = document.getElementById('modal-avatar');
+        if (m) m.classList.remove('show');
+        showToast('头像已更新');
+      })
+      .catch(function (e) { showToast(e.message || '保存失败'); });
+  }
+
+  // ---- 玩家资料卡 ----
+  function openPlayerCard(target) {
+    var body = document.getElementById('pc-body');
+    var m = document.getElementById('modal-player-card');
+    if (!body || !m) return;
+    var uid = typeof target === 'string' ? target : (target && target.uid);
+    m.classList.add('show');
+    if (!uid) {
+      body.innerHTML = '<p class="level-tip">还没有对方资料，等对局开始后再看</p>';
+      return;
+    }
+    body.innerHTML = '<p class="level-tip">读取资料…</p>';
+    apiFetch('/api/player?uid=' + encodeURIComponent(uid))
+      .then(function (res) { renderPlayerCard(res); })
+      .catch(function (e) {
+        if (target && typeof target === 'object' && target.nickname) {
+          renderPlayerCard({ user: target, games: 0, winRate: 0 });
+        } else {
+          body.innerHTML = '<p class="level-tip">' + avEsc(e.message || '读不到这个玩家的资料') + '</p>';
+        }
+      });
+  }
+
+  function renderPlayerCard(res) {
+    var body = document.getElementById('pc-body');
+    if (!body) return;
+    var u = res.user || {};
+    var games = res.games || 0;
+    var rate = (res.winRate != null) ? res.winRate : 0;
+    var title = u.title || '新手上路';
+    var h = ''
+      + '<div class="pc-top">' + avatarHTML(u, 58) + '<div style="min-width:0;">'
+      + '<div class="pc-name">' + avEsc(u.nickname || '玩家') + '<span class="pc-title">' + avEsc(title) + '</span></div>'
+      + '<div class="pc-meta">ID ' + avEsc(u.uid || '') + ' · ' + (u.online ? '在线' : '离线') + '</div>'
+      + '</div></div>'
+      + '<div class="pc-grid">'
+      + '<div class="pc-cell"><b>' + games + '</b><span>对局</span></div>'
+      + '<div class="pc-cell"><b>' + rate + '%</b><span>胜率</span></div>'
+      + '<div class="pc-cell"><b>' + (u.points || 0) + '</b><span>积分</span></div>'
+      + '</div>'
+      + '<div class="pc-meta">段位：' + avEsc(u.rank || '未定级') + '　战绩：' + (u.wins || 0) + ' 胜 / ' + (u.losses || 0) + ' 负' + (u.draws ? ' / ' + u.draws + ' 和' : '') + '</div>';
+    if (res.isSelf) {
+      h += '<p class="level-tip" style="margin-top:12px;">这是你自己，头像可以在「我的」页面换</p>';
+    } else if (!res.isFriend && u.uid) {
+      h += '<div class="btn-row" style="margin-top:12px;"><button class="btn btn-primary" id="pc-add-friend">加为好友</button></div>';
+    }
+    body.innerHTML = h;
+    var add = document.getElementById('pc-add-friend');
+    if (add) add.addEventListener('click', function () {
+      add.disabled = true;
+      apiFetch('/api/friends/request', { method: 'POST', body: { uid: u.uid } })
+        .then(function (r) {
+          showToast(r.autoAccepted ? '对方也申请过你，已互相加为好友' : '好友申请已发出');
+          add.textContent = '已申请';
+        })
+        .catch(function (e) { add.disabled = false; showToast(e.message || '发送失败'); });
+    });
+  }
+
+  // ---- 邮箱 ----
+  var mailCache = { mails: [], unread: 0 };
+
+  function setBell(n, show) {
+    var bell = document.getElementById('mail-bell');
+    var dot = document.getElementById('mail-bell-dot');
+    if (!bell) return;
+    // 铃铛只在主界面出现，进了棋盘就让位给棋钟和按钮
+    var lobby = document.getElementById('start-screen');
+    var inLobby = !lobby || (lobby.getBoundingClientRect().height > 0 &&
+      getComputedStyle(lobby).display !== 'none' && !lobby.classList.contains('hidden'));
+    bell.classList.toggle('show', !!show && inLobby);
+    if (dot) {
+      dot.style.display = n > 0 ? 'block' : 'none';
+      dot.textContent = n > 99 ? '99+' : String(n);
+    }
+  }
+
+  function refreshMailBadge() {
+    if (!loggedIn()) { setBell(0, false); return; }
+    apiFetch('/api/mail').then(function (res) {
+      mailCache = res || mailCache;
+      setBell(res.unread || 0, true);
+    }).catch(function () {});
+  }
+
+  function fmtMailTime(ts) {
+    if (!ts) return '';
+    var d = new Date(ts);
+    var pad = function (v) { return v < 10 ? '0' + v : String(v); };
+    return (d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function openMailbox() {
+    if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
+    var m = document.getElementById('modal-mail');
+    if (m) m.classList.add('show');
+    var v = document.getElementById('mail-view');
+    if (v) v.innerHTML = '<p class="level-tip">加载中…</p>';
+    apiFetch('/api/mail').then(function (res) {
+      mailCache = res || { mails: [], unread: 0 };
+      setBell(mailCache.unread || 0, true);
+      renderMailList();
+    }).catch(function (e) {
+      if (v) v.innerHTML = '<p class="level-tip">' + avEsc(e.message || '加载失败') + '</p>';
+    });
+  }
+
+  function renderMailList() {
+    var v = document.getElementById('mail-view');
+    if (!v) return;
+    var list = mailCache.mails || [];
+    if (!list.length) {
+      v.innerHTML = '<p class="level-tip">邮箱还是空的，有公告或更新通知会出现在这里</p>';
+      return;
+    }
+    var h = '';
+    if ((mailCache.unread || 0) > 0) {
+      h += '<div class="mail-tools"><button class="btn btn-ghost" id="mail-read-all">全部标为已读</button></div>';
+    }
+    for (var i = 0; i < list.length; i++) {
+      var mm = list[i];
+      h += '<div class="mail-item' + (mm.read ? '' : ' unread') + '" data-id="' + avEsc(mm.id) + '">'
+        + (mm.read ? '' : '<div class="mail-dot"></div>')
+        + '<div style="flex:1;min-width:0;">'
+        + '<div class="mail-tt">' + avEsc(mm.title) + '</div>'
+        + '<div class="mail-sub">' + avEsc(mm.from || '周周象棋') + ' · ' + fmtMailTime(mm.ts) + '</div>'
+        + '</div></div>';
+    }
+    v.innerHTML = h;
+    var items = v.querySelectorAll('.mail-item');
+    for (var k = 0; k < items.length; k++) {
+      (function (el) {
+        el.addEventListener('click', function () { openMailDetail(el.getAttribute('data-id')); });
+      })(items[k]);
+    }
+    var all = document.getElementById('mail-read-all');
+    if (all) all.addEventListener('click', function () {
+      apiFetch('/api/mail/read', { method: 'POST', body: { all: true } })
+        .then(function () { openMailbox(); })
+        .catch(function (e) { showToast(e.message || '操作失败'); });
+    });
+  }
+
+  function openMailDetail(id) {
+    var v = document.getElementById('mail-view');
+    if (!v) return;
+    var mm = null;
+    for (var i = 0; i < (mailCache.mails || []).length; i++) {
+      if (mailCache.mails[i].id === id) { mm = mailCache.mails[i]; break; }
+    }
+    if (!mm) { renderMailList(); return; }
+    v.innerHTML = ''
+      + '<button class="btn btn-ghost" id="mail-back" style="margin-bottom:10px;">‹ 返回</button>'
+      + '<div class="mail-tt" style="font-size:15px;">' + avEsc(mm.title) + '</div>'
+      + '<div class="mail-sub" style="margin-top:4px;">' + avEsc(mm.from || '周周象棋') + ' · ' + fmtMailTime(mm.ts) + '</div>'
+      + '<div class="mail-body">' + avEsc(mm.body) + '</div>';
+    var back = document.getElementById('mail-back');
+    if (back) back.addEventListener('click', function () { renderMailList(); });
+    if (!mm.read) {
+      apiFetch('/api/mail/read', { method: 'POST', body: { id: id } }).then(function () {
+        mm.read = true;
+        mailCache.unread = Math.max(0, (mailCache.unread || 0) - 1);
+        setBell(mailCache.unread, true);
+      }).catch(function () {});
+    }
+  }
+
+  // ---- 版本更新提示 ----
+  var LS_NOTICE = 'zzxq_notice_seen_v1';
+
+  function checkNotice() {
+    var bar = document.getElementById('notice-bar');
+    if (!bar) return;
+    if (location.protocol === 'file:') return;
+    fetch(apiUrl('/api/notice'), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.version) return;
+        var seen = '';
+        try { seen = localStorage.getItem(LS_NOTICE) || ''; } catch (e) {}
+        if (seen === j.version) return;
+        document.body.classList.add('notice-open');
+        bar.innerHTML = '<button class="nb-close" id="notice-close">×</button>'
+          + '<b>已更新到 v' + avEsc(j.version) + '</b>'
+          + avEsc(j.note || '有新的改动，点邮箱查看详情');
+        bar.classList.add('show');
+        var close = document.getElementById('notice-close');
+        if (close) close.addEventListener('click', function () {
+          bar.classList.remove('show');
+          document.body.classList.remove('notice-open');
+          try { localStorage.setItem(LS_NOTICE, j.version); } catch (e) {}
+        });
+        setTimeout(function () {
+          bar.classList.remove('show');
+          document.body.classList.remove('notice-open');
+          try { localStorage.setItem(LS_NOTICE, j.version); } catch (e) {}
+        }, 12000);
+      })
+      .catch(function () {});
+  }
+
+  // ---- 在线对局战绩上报 ----
+  function reportOnlineResult(resultObj) {
+    if (!loggedIn() || !resultObj) return;
+    if (state.gameMode !== 'online' || state.watch.enabled || state.puzzle) return;
+    if (state.resultReported) return;
+    state.resultReported = true;
+    var mine = online.color;
+    var r = 'draw';
+    if (resultObj.winner && mine) r = (resultObj.winner === mine) ? 'win' : 'loss';
+    apiFetch('/api/result', { method: 'POST', body: { result: r } })
+      .then(function (res) {
+        if (auth.user) {
+          auth.user.title = res.title;
+          auth.user.wins = res.wins;
+          auth.user.losses = res.losses;
+          auth.user.draws = res.draws;
+          saveAuth();
+        }
+        renderLobbyProfile();
+      })
+      .catch(function () {});
+  }
+
+  // ---- 社交界面初始化（头像/邮箱/更新提示） ----
+  function initSocialUI() {
+    var ac = document.getElementById('avatar-close');
+    if (ac) ac.addEventListener('click', function () {
+      var m = document.getElementById('modal-avatar');
+      if (m) m.classList.remove('show');
+    });
+    var up = document.getElementById('avt-upload');
+    var file = document.getElementById('avt-file');
+    if (up && file) {
+      up.addEventListener('click', function () { file.click(); });
+      file.addEventListener('change', function () {
+        if (file.files && file.files[0]) readImageToAvatar(file.files[0]);
+        file.value = '';
+      });
+    }
+    var sv = document.getElementById('avt-save');
+    if (sv) sv.addEventListener('click', saveAvatarDraft);
+
+    var pcClose = document.getElementById('pc-close');
+    if (pcClose) pcClose.addEventListener('click', function () {
+      var m = document.getElementById('modal-player-card');
+      if (m) m.classList.remove('show');
+    });
+    var mailClose = document.getElementById('mail-close');
+    if (mailClose) mailClose.addEventListener('click', function () {
+      var m = document.getElementById('modal-mail');
+      if (m) m.classList.remove('show');
+    });
+    var bell = document.getElementById('mail-bell');
+    if (bell) bell.addEventListener('click', function () { sfx('click'); openMailbox(); });
+
+    var peerBtn = document.getElementById('chat-peer');
+    if (peerBtn) peerBtn.addEventListener('click', function () {
+      sfx('click');
+      openPlayerCard(online.peerProfile || {});
+    });
+
+    // 我的页：点头像编辑
+    var meAv = document.getElementById('me-avatar-slot');
+    if (meAv) meAv.addEventListener('click', function (ev) {
+      if (ev) ev.stopPropagation();
+      sfx('click');
+      openAvatarEditor();
+    });
+    var mailEntry = document.getElementById('me-mail-entry');
+    if (mailEntry) mailEntry.addEventListener('click', function () { sfx('click'); openMailbox(); });
+
+    refreshMailBadge();
+    checkNotice();
+    if (loggedIn()) {
+      apiFetch('/api/me').then(function (res) {
+        if (res && res.user) {
+          auth.user = Object.assign({}, auth.user, res.user);
+          saveAuth();
+          renderLobbyProfile();
+        }
+      }).catch(function () {});
+    }
+  }
+
+  // 本地联调钩子（只在 localhost 生效，线上不挂）
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    window.__xqDebug = {
+      state: state, online: online, renderChat: renderChat, openPlayerCard: openPlayerCard,
+      openMailbox: openMailbox, openAvatarEditor: openAvatarEditor, renderLobbyProfile: renderLobbyProfile
+    };
+  }
+
   window.__state = state;
   window.__debug = {
     finishResult: finishResult,
@@ -20251,7 +20822,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=17').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=18').catch(function () {});
   });
 })();
 </script>
@@ -20285,5 +20856,47 @@ window.XQ = {
   }
 })();
 </script>
+
+<!-- ============ 头像编辑 ============ -->
+<div class="modal-overlay" id="modal-avatar">
+  <div class="modal">
+    <div class="online-head">
+      <h2>换个头像</h2>
+      <button class="btn-close" id="avatar-close" aria-label="关闭">×</button>
+    </div>
+    <p class="level-tip">选一个图案，或者从相册传张自己的图</p>
+    <div class="avt-grid" id="avt-grid"></div>
+    <div class="btn-row">
+      <button class="btn" id="avt-upload">从相册选图</button>
+      <button class="btn btn-primary" id="avt-save">保存</button>
+    </div>
+    <input type="file" id="avt-file" accept="image/*" style="display:none">
+  </div>
+</div>
+
+<!-- ============ 玩家资料卡 ============ -->
+<div class="modal-overlay" id="modal-player-card">
+  <div class="modal">
+    <div class="online-head">
+      <h2>玩家资料</h2>
+      <button class="btn-close" id="pc-close" aria-label="关闭">×</button>
+    </div>
+    <div id="pc-body"></div>
+  </div>
+</div>
+
+<!-- ============ 邮箱 ============ -->
+<div class="modal-overlay" id="modal-mail">
+  <div class="modal">
+    <div class="online-head">
+      <h2>邮箱</h2>
+      <button class="btn-close" id="mail-close" aria-label="关闭">×</button>
+    </div>
+    <div id="mail-view"></div>
+  </div>
+</div>
+
+<button class="mail-bell" id="mail-bell" aria-label="邮箱">✉<span class="bell-dot" id="mail-bell-dot" style="display:none">0</span></button>
+<div class="notice-bar" id="notice-bar"></div>
 </body>
 </html>
