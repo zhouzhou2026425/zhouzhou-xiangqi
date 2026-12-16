@@ -319,6 +319,46 @@ async function handle(req, env) {
     return json({ ok: true, version: ver, note: note, ts: ts });
   }
 
+  // ---- 管理端：群发邮件（Termux 脚本用）----
+  if (path === '/api/admin/mail' && req.method === 'POST') {
+    const key = await adminKey(env);
+    if (!isAdmin(req, key)) return json({ error: '管理密钥不对' }, 403);
+    const body = await readJson(req);
+    if (!body) return json({ error: '请求格式不对' }, 400);
+    const title = String(body.title || '').trim().slice(0, 40);
+    const text = String(body.body || '').trim().slice(0, 4000);
+    if (!title) return json({ error: '标题不能为空' }, 400);
+    if (!text) return json({ error: '正文不能为空' }, 400);
+    const id = 'm' + nowMs().toString(36) + rndHex(3);
+    const to = String(body.to || '').trim().toUpperCase();
+    const kind = to ? 'one' : 'all';
+    await env.DB.prepare(
+      'INSERT INTO mail (id, kind, to_uid, title, body, from_name, ts) VALUES (?1,?2,?3,?4,?5,?6,?7)'
+    ).bind(id, kind, kind === 'one' ? to : '', title, text, '周周象棋', nowMs()).run();
+    const cnt = kind === 'all'
+      ? await env.DB.prepare('SELECT COUNT(*) AS c FROM users').first()
+      : null;
+    return json({ ok: true, id: id, to: kind === 'all' ? 'all' : to, receivers: cnt ? cnt.c : 1 });
+  }
+
+  // ---- 管理端：发布版本更新提示 ----
+  if (path === '/api/admin/notice' && req.method === 'POST') {
+    const key = await adminKey(env);
+    if (!isAdmin(req, key)) return json({ error: '管理密钥不对' }, 403);
+    const body = await readJson(req);
+    if (!body) return json({ error: '请求格式不对' }, 400);
+    const ver = String(body.version || '').trim().slice(0, 20);
+    const note = String(body.note || '').trim().slice(0, 1000);
+    if (!ver) return json({ error: '版本号不能为空' }, 400);
+    const ts = nowMs();
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('latest_version', ?1)").bind(ver),
+      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('update_note', ?1)").bind(note),
+      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('update_ts', ?1)").bind(String(ts))
+    ]);
+    return json({ ok: true, version: ver, note: note, ts: ts });
+  }
+
   // ---- 以下需要登录 ----
   const uid = await authUid(req, env);
   if (!uid) return json({ error: '请先登录' }, 401);
@@ -615,46 +655,6 @@ async function handle(req, env) {
       }
     } catch (e) { return json({ error: '邮件表还没建好' }, 500); }
     return json({ ok: true });
-  }
-
-  // ---- 管理端：群发邮件（Termux 脚本用）----
-  if (path === '/api/admin/mail' && req.method === 'POST') {
-    const key = await adminKey(env);
-    if (!isAdmin(req, key)) return json({ error: '管理密钥不对' }, 403);
-    const body = await readJson(req);
-    if (!body) return json({ error: '请求格式不对' }, 400);
-    const title = String(body.title || '').trim().slice(0, 40);
-    const text = String(body.body || '').trim().slice(0, 4000);
-    if (!title) return json({ error: '标题不能为空' }, 400);
-    if (!text) return json({ error: '正文不能为空' }, 400);
-    const id = 'm' + nowMs().toString(36) + rndHex(3);
-    const to = String(body.to || '').trim().toUpperCase();
-    const kind = to ? 'one' : 'all';
-    await env.DB.prepare(
-      'INSERT INTO mail (id, kind, to_uid, title, body, from_name, ts) VALUES (?1,?2,?3,?4,?5,?6,?7)'
-    ).bind(id, kind, kind === 'one' ? to : '', title, text, '周周象棋', nowMs()).run();
-    const cnt = kind === 'all'
-      ? await env.DB.prepare('SELECT COUNT(*) AS c FROM users').first()
-      : null;
-    return json({ ok: true, id: id, to: kind === 'all' ? 'all' : to, receivers: cnt ? cnt.c : 1 });
-  }
-
-  // ---- 管理端：发布版本更新提示 ----
-  if (path === '/api/admin/notice' && req.method === 'POST') {
-    const key = await adminKey(env);
-    if (!isAdmin(req, key)) return json({ error: '管理密钥不对' }, 403);
-    const body = await readJson(req);
-    if (!body) return json({ error: '请求格式不对' }, 400);
-    const ver = String(body.version || '').trim().slice(0, 20);
-    const note = String(body.note || '').trim().slice(0, 1000);
-    if (!ver) return json({ error: '版本号不能为空' }, 400);
-    const ts = nowMs();
-    await env.DB.batch([
-      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('latest_version', ?1)").bind(ver),
-      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('update_note', ?1)").bind(note),
-      env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('update_ts', ?1)").bind(String(ts))
-    ]);
-    return json({ ok: true, version: ver, note: note, ts: ts });
   }
 
   return json({ error: '接口不存在' }, 404);
