@@ -46,6 +46,8 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  justify-content: safe center;
   padding: 8px;
   padding-top: calc(6px + env(safe-area-inset-top));
   padding-bottom: calc(6px + env(safe-area-inset-bottom));
@@ -155,19 +157,19 @@ html, body {
 /* 棋盘容器 */
 .board-zone {
   width: 100%;
-  max-width: min(400px, calc((100vh - 296px) * 8 / 9));
+  max-width: min(432px, calc((100vh - 258px) * 8 / 9));
   flex-shrink: 0;
   margin: 0 auto;
 }
 @supports (height: 100dvh) {
-  .board-zone { max-width: min(400px, calc((100dvh - 296px) * 8 / 9)); }
+  .board-zone { max-width: min(432px, calc((100dvh - 258px) * 8 / 9)); }
 }
 
 .board-wrapper {
   position: relative;
   width: 100%;
   flex-shrink: 0;
-  padding: 4.5% 4%;
+  padding: 5% 5.2%;
   background: transparent;
 }
 
@@ -251,14 +253,14 @@ html, body {
 /* 拖拽悬停的合法落点高亮 */
 .point.drag-hover .move-hint {
   animation: none;
-  background: rgba(60, 150, 60, 0.85);
-  transform: scale(1.25);
+  background: rgba(150, 44, 30, 0.72);
+  transform: scale(1.2);
 }
 .point.drag-hover .move-hint.capture {
-  background: transparent;
-  border-color: rgba(60, 150, 60, 0.95);
-  border-width: 4px;
-  transform: scale(1.06);
+  background: radial-gradient(circle, rgba(150, 44, 30, 0) 62%, rgba(150, 44, 30, 0.18) 100%);
+  border-color: rgba(150, 44, 30, 0.75);
+  border-width: 2px;
+  transform: scale(1.04);
 }
 
 /* 纵线路标：上排黑方视角 1~9，下排红方视角 一~九 */
@@ -299,7 +301,7 @@ html, body {
 
 /* 棋子 */
 .piece {
-  width: 94%;
+  width: 98%;
   aspect-ratio: 1;
   height: auto;
   border-radius: 50%;
@@ -307,7 +309,7 @@ html, body {
   align-items: center;
   justify-content: center;
   font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", serif;
-  font-size: clamp(15px, 4.2vw, 24px);
+  font-size: clamp(17px, 4.9vw, 27px);
   font-weight: 700;
   line-height: 1;
   background:
@@ -426,9 +428,9 @@ html, body {
   background: rgba(192, 57, 43, 0.08);
 }
 .move-ghost.black {
-  border: 2px dashed rgba(44, 62, 80, 0.8);
-  color: #2c3e50;
-  background: rgba(44, 62, 80, 0.08);
+  border: 2px dashed rgba(122, 92, 50, 0.72);
+  color: #7a5c32;
+  background: rgba(122, 92, 50, 0.08);
 }
 
 .piece.in-check {
@@ -489,21 +491,22 @@ html, body {
 /* 走法提示点 */
 .move-hint {
   position: absolute;
-  width: 40%;
-  height: 37%;
+  width: 32%;
+  height: 28%;
   border-radius: 50%;
-  background: #3f8f43;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(30, 70, 30, 0.4);
+  background: rgba(154, 42, 28, 0.72);
+  box-shadow: 0 0 0 1px rgba(255, 252, 240, 0.6), 0 1px 2px rgba(90, 30, 20, 0.22);
   z-index: 1;
 }
 
 .move-hint.capture {
-  width: 90%;
-  height: 85%;
+  width: 108%;
+  height: 102%;
   border-radius: 50%;
   background: transparent;
-  border: 3px solid rgba(60, 130, 60, 0.6);
-  z-index: 1;
+  border: 2px solid rgba(154, 42, 28, 0.62);
+  box-shadow: 0 0 0 1px rgba(255, 252, 240, 0.45) inset;
+  z-index: 3;
 }
 
 /* 危险标记 - 红色虚线圈 */
@@ -2403,7 +2406,8 @@ html, body { height: auto !important; min-height: 100%; }
 body { overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
 #app { height: auto !important; min-height: 100vh; }
 .bottom-bar { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
-.bottom-bar .btn { min-height: 44px; font-size: 13px; }
+.bottom-bar .btn { min-height: 36px; font-size: 12px; padding: 6px 6px; border-radius: 10px; }
+.bottom-bar { gap: 5px; margin-top: 5px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
 /* 杀法挑战 */
 .puzzle-card { cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
 .puzzle-card:active { transform: scale(0.97); }
@@ -3750,8 +3754,8 @@ html, body {
 .board-wrapper {
   background: linear-gradient(160deg, #c69a5b 0%, #a87a3f 58%, #8f642f 100%);
   border: 1px solid #7a5224;
-  border-radius: 16px;
-  padding: 5% 4.5%;
+  border-radius: 14px;
+  padding: 5.2% 5.4%;
   box-shadow:
     0 10px 24px rgba(80, 48, 12, 0.22),
     inset 0 1px 2px rgba(255, 255, 255, 0.35);
@@ -3878,9 +3882,9 @@ html, body {
   max-width: 420px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 8px;
-  border-radius: 10px;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 9px;
   border: 1px solid rgba(201, 184, 150, 0.55);
   background: rgba(255, 250, 238, 0.5);
   flex-shrink: 0;
@@ -3918,10 +3922,10 @@ html, body {
   border: 0;
   background: transparent;
   box-shadow: none;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.4px;
   color: #5a3d1a;
   font-variant-numeric: tabular-nums;
   text-align: left;
@@ -3938,8 +3942,8 @@ html, body {
 /* 回合倒计时圆环 */
 .side-ring {
   position: relative;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
 }
 .side-ring svg {
@@ -5296,7 +5300,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
     </div>
 
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.5.2 · 2026-12-16</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.5.3 · 2026-12-16</div>
   </div>
 </div>
 
@@ -20247,7 +20251,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=16').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=17').catch(function () {});
   });
 })();
 </script>
