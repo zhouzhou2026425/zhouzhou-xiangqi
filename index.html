@@ -4809,6 +4809,126 @@ html[data-theme="dark"] .start-chip {
 }
 html[data-theme="dark"] .lh-line2 b { color: #e0604c !important; }
 html[data-theme="dark"] .start-mode .sm-name { color: #eadcbf !important; }
+
+/* ============ 每日残局 / 签到 ============ */
+.daily-card { width: 100%; display: flex; flex-direction: column; gap: 7px; }
+.daily-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid #e6d5b6;
+  background: linear-gradient(180deg, #fffaec, #f8eeda);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.daily-ico {
+  flex: 0 0 auto;
+  width: 30px; height: 30px;
+  border-radius: 9px;
+  background: rgba(168, 40, 40, 0.08);
+  border: 1px solid rgba(168, 40, 40, 0.2);
+  color: #8b1a1a;
+  font-family: "STKaiti", "KaiTi", serif;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.daily-texts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.daily-name { font-size: 13px; font-weight: 700; color: #3b2b18; }
+.daily-desc { font-size: 10.5px; color: #8a7657; }
+.daily-state {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(168, 40, 40, 0.09);
+  border: 1px solid rgba(168, 40, 40, 0.24);
+  color: #8b1a1a;
+}
+.daily-state.done {
+  background: rgba(46, 120, 70, 0.1);
+  border-color: rgba(46, 120, 70, 0.3);
+  color: #2e7846;
+}
+
+/* 签到弹窗 */
+.checkin-modal { width: 340px; max-width: 92vw; }
+.checkin-sub {
+  text-align: center;
+  font-size: 11.5px;
+  color: #8a7050;
+  margin: 2px 0 12px;
+}
+.checkin-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.ck-day {
+  position: relative;
+  padding: 9px 4px 8px;
+  border-radius: 11px;
+  border: 1px solid #e3d2b3;
+  background: #fdf7ea;
+  text-align: center;
+}
+.ck-day .ck-n { font-size: 9.5px; color: #9a8767; }
+.ck-day .ck-v { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: #a82828; }
+.ck-day.is-today { border-color: #c8963f; background: #fff6e2; box-shadow: 0 2px 8px rgba(180,140,40,0.2); }
+.ck-day.is-got { background: #f3f0e6; border-color: #ddd3bd; }
+.ck-day.is-got .ck-v { color: #a2906f; }
+.ck-day .ck-tick {
+  position: absolute; right: 4px; top: 3px;
+  font-size: 9px; color: #2e7846;
+}
+.checkin-tip {
+  margin: 10px 0 0;
+  font-size: 10.5px;
+  color: #a2906f;
+  text-align: center;
+  line-height: 1.6;
+}
+html[data-theme="dark"] .daily-item {
+  background: linear-gradient(180deg, #241e15, #1d1810) !important;
+  border-color: #3a3024 !important;
+}
+html[data-theme="dark"] .daily-name { color: #eadcbf !important; }
+html[data-theme="dark"] .daily-desc { color: #9d8e74 !important; }
+html[data-theme="dark"] .daily-ico {
+  background: rgba(200, 80, 60, 0.14) !important;
+  border-color: #5a2f2a !important;
+  color: #e0b869 !important;
+}
+html[data-theme="dark"] .daily-state {
+  background: rgba(200, 80, 60, 0.14) !important;
+  border-color: #5a2f2a !important;
+  color: #e08878 !important;
+}
+html[data-theme="dark"] .daily-state.done {
+  background: rgba(60, 140, 90, 0.16) !important;
+  border-color: #2f5a40 !important;
+  color: #7fbf8a !important;
+}
+html[data-theme="dark"] .checkin-sub { color: #9d8e74 !important; }
+html[data-theme="dark"] .ck-day {
+  background: #241e15 !important;
+  border-color: #3a3024 !important;
+}
+html[data-theme="dark"] .ck-day .ck-n { color: #8b7c63 !important; }
+html[data-theme="dark"] .ck-day .ck-v { color: #e08878 !important; }
+html[data-theme="dark"] .ck-day.is-today { border-color: #8a6428 !important; background: #2c2418 !important; }
+html[data-theme="dark"] .ck-day.is-got { background: #1c1710 !important; }
+html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
+
+
+  /* 每日残局：隐藏上下方玩家条，棋盘更紧凑 */
+  body.daily-puzzle #side-bar-top,
+  body.daily-puzzle #side-bar-bottom { display: none !important; }
 </style>
 <script>(function(){try{if(localStorage.getItem('zzxq_theme_v1')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
 </head>
@@ -4861,6 +4981,24 @@ html[data-theme="dark"] .start-mode .sm-name { color: #eadcbf !important; }
       </span>
       <span class="sh-go">›</span>
     </button>
+          <div class="daily-card">
+            <button class="daily-item" id="btn-daily-puzzle" type="button">
+              <span class="daily-ico">局</span>
+              <span class="daily-texts">
+                <span class="daily-name">每日残局</span>
+                <span class="daily-desc" id="daily-desc">今日一题 · 红先胜</span>
+              </span>
+              <span class="daily-state" id="daily-state">未完成</span>
+            </button>
+            <button class="daily-item" id="btn-checkin" type="button">
+              <span class="daily-ico">签</span>
+              <span class="daily-texts">
+                <span class="daily-name">每日签到</span>
+                <span class="daily-desc" id="checkin-desc">连续 0 天 · 0 铜钱</span>
+              </span>
+              <span class="daily-state" id="checkin-state">待领取</span>
+            </button>
+          </div>
           <div class="start-grid tab-grid-one">
             <button class="start-mode" data-start-mode="pve" type="button">
         <span class="sm-icon">AI</span>
@@ -5076,6 +5214,22 @@ html[data-theme="dark"] .start-mode .sm-name { color: #eadcbf !important; }
 <!-- ============================================================
      设置面板
      ============================================================ -->
+<div class="modal-overlay" id="modal-checkin">
+  <div class="modal checkin-modal">
+    <div class="online-head">
+      <h2>每日签到</h2>
+      <button class="btn-close" id="btn-checkin-close" aria-label="关闭">×</button>
+    </div>
+    <div class="checkin-sub" id="checkin-sub">连续签到 0 天 · 铜钱 0</div>
+    <div class="checkin-grid" id="checkin-grid"><!-- 动态 --></div>
+    <div class="acc-msg" id="checkin-msg"></div>
+    <div class="acc-actions">
+      <button class="btn btn-primary" id="btn-checkin-do">签到领取</button>
+    </div>
+    <p class="checkin-tip">铜钱可用于兑换棋盘与棋子外观（下一版开放）</p>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-settings">
   <div class="modal settings-modal">
     <div class="online-head">
@@ -5142,7 +5296,7 @@ html[data-theme="dark"] .start-mode .sm-name { color: #eadcbf !important; }
     </div>
 
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.5.1 · 2026-12-16</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.5.2 · 2026-12-16</div>
   </div>
 </div>
 
@@ -12446,6 +12600,7 @@ window.XQ = {
     Screen.register('atlas', els.modalAtlas);
     Screen.register('practice', els.modalPractice);
     Screen.register('challenge', els.modalChallenge);
+    Screen.register('checkin', document.getElementById('modal-checkin'));
     Screen.register('watchbook', els.modalWatchBook);
     Screen.register('review', els.modalReview, function() { exitReview(); });
     // 开始界面默认可见，同步管理器状态
@@ -13599,9 +13754,16 @@ window.XQ = {
   // 退出闯关：回到闯关首页
   function exitPuzzle() {
     var source = state.puzzle ? state.puzzle.source : 'challenge';
+    var wasDaily = !!(state.puzzle && state.puzzle.daily);
     state.puzzle = null;
     updatePuzzleBar();
     handleReset();
+    if (wasDaily) {
+      returnToMenu();
+      switchLobbyTab('game');
+      renderDailyCard();
+      return;
+    }
     if (source === 'atlas') showAtlasModal();
     else if (source === 'practice') showPracticeModal();
     else showChallengeModal();
@@ -13613,6 +13775,8 @@ window.XQ = {
     els.puzzleBar.style.display = state.puzzle ? 'grid' : 'none';
     if (els.extraBar) els.extraBar.style.display = state.puzzle ? 'none' : '';
     if (els.clockBar) els.clockBar.style.display = state.puzzle ? 'none' : (clockAvailable() ? '' : 'none');
+    // 每日残局不设限时：整条隐藏上下方玩家条（只有「黑方/红方 + 静态 25:00」）
+    document.body.classList.toggle('daily-puzzle', !!(state.puzzle && state.puzzle.daily));
     var bar = els.puzzleBar.parentNode;
     if (bar) bar.classList.toggle('puzzle-mode', !!state.puzzle);
     if (!els.btnBrilliant) return;
@@ -13775,15 +13939,27 @@ window.XQ = {
     var total = window.XQKill.getLevelList().length;
     var isPractice = idx < 0;
     var isLast = isPractice || idx >= total - 1;
+    var isDaily = !!pz.daily;
+    var dailyRewarded = false;
+    if (isDaily && !dailyDoneToday()) {
+      saveDaily({ date: todayStr(), done: true });
+      addCoins(3);
+      dailyRewarded = true;
+      showToast('今日残局完成，+3 铜钱');
+      renderDailyCard();
+    }
     if (els.passTitle) {
-      els.passTitle.textContent = isPractice
-        ? pz.def.name + ' · 练习成功'
-        : '第 ' + (idx + 1) + ' 关 · ' + pz.def.name + ' 挑战成功';
+      els.passTitle.textContent = isDaily
+        ? (pz.def.name + ' · 今日残局完成')
+        : (isPractice
+          ? pz.def.name + ' · 练习成功'
+          : '第 ' + (idx + 1) + ' 关 · ' + pz.def.name + ' 挑战成功');
     }
     if (els.passSource) {
-      els.passSource.textContent = pz.def.book
-        ? '出处：' + pz.def.book + '　' + pz.def.sourceUrl
-        : '图鉴一步杀练习';
+      var srcTxt = pz.def.book ? '出处：' + pz.def.book : '图鉴一步杀练习';
+      if (isDaily) srcTxt += dailyRewarded ? '　·　本局 +3 铜钱' : '　·　今日奖励已领过';
+      els.passSource.textContent = srcTxt;
+      els.passSource.title = pz.def.sourceUrl || '';
     }
     if (els.passExplain) {
       var lastMv = state.moveHistory.length ? state.moveHistory[state.moveHistory.length - 1] : null;
@@ -13794,8 +13970,8 @@ window.XQ = {
       }
       els.passExplain.style.display = els.passExplain.innerHTML ? '' : 'none';
     }
-    if (els.btnPassExit) els.btnPassExit.textContent = isPractice ? '返回练习' : '退出闯关';
-    if (els.btnPassNext) els.btnPassNext.style.display = isLast ? 'none' : '';
+    if (els.btnPassExit) els.btnPassExit.textContent = isDaily ? '返回大厅' : (isPractice ? '返回练习' : '退出闯关');
+    if (els.btnPassNext) els.btnPassNext.style.display = (isDaily || isLast) ? 'none' : '';
     showChallengeView('pass');
     Screen.openModal('challenge');
     sfx('popup-open');
@@ -14973,6 +15149,160 @@ window.XQ = {
     box.innerHTML = html;
   }
 
+  // ============ 每日残局 / 签到 / 铜钱 ============
+  var LS_COINS = 'zzxq_coins_v1';
+  var LS_CHECKIN = 'zzxq_checkin_v1';
+  var LS_DAILY = 'zzxq_daily_v1';
+  var CHECKIN_REWARDS = [2, 3, 4, 6, 8, 10, 15];
+
+  function dayStr(d) {
+    d = d || new Date();
+    var m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (dd < 10 ? '0' + dd : dd);
+  }
+  function todayStr() { return dayStr(new Date()); }
+  function yesterdayStr() {
+    var d = new Date();
+    d.setDate(d.getDate() - 1);
+    return dayStr(d);
+  }
+  function daySeed() {
+    var d = new Date();
+    return d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
+  }
+
+  function getCoins() {
+    var n = 0;
+    try { n = parseInt(localStorage.getItem(LS_COINS) || '0', 10) || 0; } catch (e) {}
+    return n;
+  }
+  function addCoins(n) {
+    var v = getCoins() + (n || 0);
+    try { localStorage.setItem(LS_COINS, String(v)); } catch (e) {}
+    return v;
+  }
+  function loadCheckin() {
+    var o = { last: '', streak: 0 };
+    try {
+      var raw = localStorage.getItem(LS_CHECKIN);
+      if (raw) { var j = JSON.parse(raw); if (j && j.last) o = { last: j.last, streak: j.streak || 0 }; }
+    } catch (e) {}
+    return o;
+  }
+  function saveCheckin(o) {
+    try { localStorage.setItem(LS_CHECKIN, JSON.stringify(o)); } catch (e) {}
+  }
+  function checkedInToday() { return loadCheckin().last === todayStr(); }
+
+  function loadDaily() {
+    var o = { date: '', done: false };
+    try {
+      var raw = localStorage.getItem(LS_DAILY);
+      if (raw) { var j = JSON.parse(raw); if (j && j.date) o = { date: j.date, done: !!j.done }; }
+    } catch (e) {}
+    return o;
+  }
+  function saveDaily(o) {
+    try { localStorage.setItem(LS_DAILY, JSON.stringify(o)); } catch (e) {}
+  }
+  function dailyDoneToday() {
+    var d = loadDaily();
+    return d.date === todayStr() && d.done;
+  }
+
+  function dailyLevel() {
+    if (!window.XQKill || !window.XQKill.getLevelList) return null;
+    var list = window.XQKill.getLevelList();
+    if (!list || !list.length) return null;
+    return list[daySeed() % list.length];
+  }
+
+  function renderDailyCard() {
+    var lv = dailyLevel();
+    var dDesc = document.getElementById('daily-desc');
+    var dState = document.getElementById('daily-state');
+    if (dDesc) dDesc.textContent = lv ? ('今日一题 · ' + lv.name) : '今日一题 · 红先胜';
+    if (dState) {
+      var done = dailyDoneToday();
+      dState.textContent = done ? '已完成' : '去挑战';
+      dState.classList.toggle('done', done);
+    }
+    var ck = loadCheckin();
+    var cDesc = document.getElementById('checkin-desc');
+    var cState = document.getElementById('checkin-state');
+    var got = ck.last === todayStr();
+    if (cDesc) cDesc.textContent = '连续签到 ' + (ck.streak || 0) + ' 天 · 铜钱 ' + getCoins();
+    if (cState) {
+      cState.textContent = got ? '已签到' : '待领取';
+      cState.classList.toggle('done', got);
+    }
+  }
+
+  function renderCheckinGrid() {
+    var box = document.getElementById('checkin-grid');
+    if (!box) return;
+    var ck = loadCheckin();
+    var gotToday = ck.last === todayStr();
+    // 今天已签 → 进度就是 streak；否则 pendingIndex 是即将签的那天
+    var pos = ck.streak % 7;                       // 0..6，已连续到第几天（循环）
+    var nextPos = gotToday ? -1 : pos;             // 下一次要签的位置
+    var html = '';
+    for (var i = 0; i < 7; i++) {
+      var cls = 'ck-day';
+      if (i < pos) cls += ' is-got';
+      else if (i === nextPos) cls += ' is-today';
+      var tick = (i < pos) ? '<span class="ck-tick">✓</span>' : '';
+      html += '<div class="' + cls + '">' + tick
+        + '<span class="ck-n">第 ' + (i + 1) + ' 天</span>'
+        + '<span class="ck-v">' + CHECKIN_REWARDS[i] + '</span>'
+        + '</div>';
+    }
+    box.innerHTML = html;
+    var sub = document.getElementById('checkin-sub');
+    if (sub) sub.textContent = '连续签到 ' + (ck.streak || 0) + ' 天 · 铜钱 ' + getCoins();
+    var btn = document.getElementById('btn-checkin-do');
+    if (btn) {
+      btn.textContent = gotToday ? '今天已签到' : '签到领取';
+      btn.disabled = gotToday;
+    }
+  }
+
+  function openCheckin() {
+    renderCheckinGrid();
+    var msg = document.getElementById('checkin-msg');
+    if (msg) { msg.textContent = ''; msg.classList.remove('ok'); }
+    Screen.openModal('checkin');
+    // 签到叠在大厅上：收起可能残留的对局界面，只留大厅作背景
+    if (els.app) els.app.style.display = 'none';
+    if (els.startScreen) els.startScreen.classList.remove('hidden');
+  }
+
+  function doCheckin() {
+    if (checkedInToday()) return;
+    var ck = loadCheckin();
+    var streak = (ck.last === yesterdayStr()) ? (ck.streak || 0) + 1 : 1;
+    var reward = CHECKIN_REWARDS[(streak - 1) % 7];
+    addCoins(reward);
+    saveCheckin({ last: todayStr(), streak: streak });
+    var msg = document.getElementById('checkin-msg');
+    if (msg) {
+      msg.textContent = '签到成功，+' + reward + ' 铜钱（连续 ' + streak + ' 天）';
+      msg.classList.add('ok');
+    }
+    sfx('popup-open');
+    renderCheckinGrid();
+    renderDailyCard();
+  }
+
+  function startDailyPuzzle() {
+    var lv = dailyLevel();
+    if (!lv) { showToast('题库还没准备好'); return; }
+    sfx('click');
+    beginPuzzleDef(lv, -1, 'daily');
+    state.puzzle.daily = true;
+    updatePuzzleBar();
+  }
+
   // ============ 大厅四页签 ============
   var lobbyTab = 'game';
   function switchLobbyTab(name) {
@@ -15025,6 +15355,27 @@ window.XQ = {
       if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
       openFriendsModal('add');
     });
+    var dp = document.getElementById('btn-daily-puzzle');
+    if (dp) dp.addEventListener('click', function () {
+      if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
+      startDailyPuzzle();
+    });
+    var ckb = document.getElementById('btn-checkin');
+    if (ckb) ckb.addEventListener('click', function () {
+      sfx('click');
+      if (!loggedIn()) { openAccountModal('login', { gate: true }); return; }
+      openCheckin();
+    });
+    var ckc = document.getElementById('btn-checkin-close');
+    if (ckc) ckc.addEventListener('click', function () {
+      sfx('click');
+      Screen.close();
+      showStartScreen();
+      switchLobbyTab('game');
+      renderDailyCard();
+    });
+    var ckd = document.getElementById('btn-checkin-do');
+    if (ckd) ckd.addEventListener('click', function () { if (!checkedInToday()) doCheckin(); });
     var lo = document.getElementById('tab-logout');
     if (lo) lo.addEventListener('click', function () {
       sfx('click');
@@ -15079,6 +15430,7 @@ window.XQ = {
         : '登录后可加好友、约战';
     }
     if (typeof renderFriendPreview === 'function') renderFriendPreview();
+    if (typeof renderDailyCard === 'function') renderDailyCard();
     renderAccountBits();
   }
 
@@ -19895,7 +20247,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=15').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=16').catch(function () {});
   });
 })();
 </script>
