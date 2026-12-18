@@ -1045,6 +1045,10 @@ html, body {
 .modal-overlay.show .modal {
   animation: none;
 }
+/* 有模态层打开时锁住底层滚动，弹窗内部仍可滚 */
+body.overlay-open { overflow: hidden; }
+/* 强阻断/进行中的浮层，遮罩不响应点击关闭（由统一导航脚本读取） */
+.modal-overlay[data-mask="no"] { cursor: default; }
 
 .modal {
   background: #fdf6e3;
@@ -5013,7 +5017,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
 
   .notice-bar {
     position: fixed; left: 10px; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom));
-    z-index: 1250; display: none; padding: 11px 13px; border-radius: 13px;
+    z-index: 95; display: none; padding: 11px 13px; border-radius: 13px;
     background: linear-gradient(180deg, #fff9ea, #f6e6c6); border: 1px solid #cfab6a;
     box-shadow: 0 8px 22px rgba(80, 48, 12, 0.22); font-size: 12.5px; color: #5a4020; line-height: 1.6;
   }
@@ -5412,7 +5416,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
     </div>
 
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.6.1 · 2026-12-18</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.6.2 · 2026-12-18</div>
   </div>
 </div>
 
@@ -5530,7 +5534,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
 <!-- ============================================================
      快速匹配
      ============================================================ -->
-<div class="modal-overlay" id="modal-matching">
+<div class="modal-overlay" id="modal-matching" data-mask="no">
   <div class="modal matching-modal">
     <div class="mm-stage">
       <div class="mm-ring"><i></i><i></i><i></i></div>
@@ -5551,7 +5555,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-online">
+<div class="modal-overlay" id="modal-online" data-mask="no">
   <div class="modal online-modal">
     <div class="online-head">
       <h2>联机对战</h2>
@@ -5813,7 +5817,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
 <!-- ============================================================
      结果弹窗
      ============================================================ -->
-<div class="modal-overlay" id="modal-result">
+<div class="modal-overlay" id="modal-result" data-mask="no">
   <div class="modal result-modal">
     <div class="result-winner" id="result-winner">红方胜</div>
     <div class="result-reason" id="result-reason">将死</div>
@@ -20878,7 +20882,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=19').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=20').catch(function () {});
   });
 })();
 </script>
@@ -20954,5 +20958,204 @@ window.XQ = {
 
 <button class="mail-bell" id="mail-bell" aria-label="邮箱">✉<span class="bell-dot" id="mail-bell-dot" style="display:none">0</span></button>
 <div class="notice-bar" id="notice-bar"></div>
+
+<script>
+/* ============================================================
+   统一叠加层导航 v1.6.2
+   - 任意 .modal-overlay / .tutorial-mask 打开时：背景不可点、锁滚动
+   - 系统返回键 / 浏览器返回 / Esc：先退浮层内二级视图，再逐层关闭
+   - 弹窗叠弹窗时按最上层逐级返回；点遮罩空白关闭（进行中/登录门除外）
+   - 不改动各业务开关函数，统一“代点”真实关闭/取消按钮以保留清理逻辑
+   ============================================================ */
+(function () {
+  'use strict';
+
+  // 旧的原生返回实现（内部会走 Screen.close 清理），兜底复用
+  var legacyAppBack = window.__appBack;
+
+  function nodes() { return document.querySelectorAll('.modal-overlay, .tutorial-mask'); }
+
+  // 普通元素是否可见（按钮等没有 .show 类，不能用 layerShown）
+  function visible(el) {
+    if (!el || !el.getBoundingClientRect) return false;
+    var cs = window.getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 1 && r.height > 1;
+  }
+
+  // 浮层是否处于打开态：必须有 .show 且确实有尺寸
+  function layerShown(el) {
+    return !!el && !!el.classList && el.classList.contains('show') && visible(el);
+  }
+
+  // 当前可见浮层，按 DOM 顺序（同层级时靠后者在最上）
+  function layers() {
+    var out = [];
+    var all = nodes();
+    for (var i = 0; i < all.length; i++) if (layerShown(all[i])) out.push(all[i]);
+    return out;
+  }
+  function topLayer() {
+    var a = layers();
+    return a.length ? a[a.length - 1] : null;
+  }
+  function visibleBtn(b) { return !!b && !b.disabled && visible(b); }
+
+  // 按选择器优先级，在浮层内找第一个可见按钮
+  function pick(root, groups) {
+    for (var i = 0; i < groups.length; i++) {
+      var list = root.querySelectorAll(groups[i]);
+      for (var j = 0; j < list.length; j++) {
+        if (visibleBtn(list[j])) return list[j];
+      }
+    }
+    return null;
+  }
+
+  // 浮层内部的“返回上一级”（邮件详情→列表、挑战设置→挑战首页）
+  function innerBackBtn(root) {
+    return pick(root, ['#mail-back', '#btn-challenge-back', '[data-overlay-back]']);
+  }
+
+  // 关闭/取消：明确的“取消”优先，避免误触主操作
+  function dismissBtn(root) {
+    return pick(root, [
+      '#btn-confirm-cancel',
+      '#btn-reset-cancel',
+      '#btn-mm-cancel',
+      '#btn-online-cancel',
+      '#btn-challenge-close2',
+      '#btn-pass-exit',
+      '.btn-close',
+      '[id$="-cancel"]',
+      '[id$="-close"]',
+      '#tutorial-ok'
+    ]);
+  }
+
+  function isGate(root) {
+    return !!root && root.id === 'modal-account' && root.classList.contains('gate');
+  }
+
+  function clickEl(el) {
+    if (!el) return;
+    try { el.click(); } catch (e) {}
+  }
+
+  // 系统返回 / Esc：消费一次返回。返回 true 表示已处理。
+  function goBack() {
+    var root = topLayer();
+    if (!root) return false;
+    if (isGate(root)) return true; // 强制登录门：网页内不允许返回绕过
+    var sub = innerBackBtn(root);
+    if (sub) { clickEl(sub); return true; }
+    var btn = dismissBtn(root);
+    if (btn) {
+      clickEl(btn);
+    } else if (typeof legacyAppBack === 'function') {
+      // 没有显式关闭按钮（如结算页）：交回旧逻辑做 Screen 清理，避免只隐藏 DOM
+      try { legacyAppBack(); } catch (e) { root.classList.remove('show'); }
+    } else {
+      root.classList.remove('show');
+    }
+    return true;
+  }
+
+  // 点遮罩空白：直接关整层（不做二级回退）；声明 data-mask="no" 与登录门不响应
+  function maskDismiss(root) {
+    if (!root) return;
+    if (root.getAttribute('data-mask') === 'no' || isGate(root)) return;
+    var btn = dismissBtn(root);
+    if (btn) clickEl(btn);
+    else root.classList.remove('show');
+  }
+
+  // ---- 遮罩点击：捕获阶段统一拦截，避免穿透与重复绑定 ----
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || t.nodeType !== 1 || !t.classList) return;
+    if (!t.classList.contains('modal-overlay') || !t.classList.contains('show')) return;
+    if (topLayer() !== t) return; // 不是最上层（理论上被盖住），不处理
+    e.stopPropagation();
+    e.preventDefault();
+    if (t.getAttribute('data-mask') === 'no' || isGate(t)) return;
+    maskDismiss(t);
+  }, true);
+
+  // ---- Esc（桌面/调试）----
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.keyCode === 27) {
+      if (topLayer()) { e.preventDefault(); goBack(); }
+    }
+  });
+
+  // ---- 历史栈：有浮层时压入哨兵，返回键先关浮层 ----
+  var depth = 0;          // 已压入且仍在历史中的哨兵（0/1）
+
+  function pushSentinel() {
+    if (depth === 0) {
+      try { window.history.pushState({ __ov: 1 }, ''); depth = 1; } catch (e) {}
+    }
+  }
+  function reconcile() {
+    if (topLayer()) pushSentinel();
+  }
+
+  window.addEventListener('popstate', function () {
+    // 浏览器已弹出当前哨兵；先置 0，后续关闭引发的 observer 归零就不会重复 back
+    depth = 0;
+    if (topLayer()) {
+      goBack();
+      setTimeout(reconcile, 0);
+      setTimeout(reconcile, 320); // 兼容少量延迟关闭/视图回退
+    }
+  });
+
+  // ---- 监听浮层开关：锁滚动、压栈、业务手动关闭后回收哨兵 ----
+  function syncBodyLock(n) {
+    if (document.body) document.body.classList.toggle('overlay-open', n > 0);
+  }
+  var mo = new MutationObserver(function () {
+    var n = layers().length;
+    syncBodyLock(n);
+    if (n > 0) {
+      pushSentinel();
+    } else if (depth === 1) {
+      // 最后一层被业务按钮（×/完成/登录成功）关闭，历史里的哨兵要消费掉，避免大厅多按一次返回
+      depth = 0;
+      try { window.history.back(); } catch (e) {}
+    }
+  });
+  function startObserve() {
+    syncBodyLock(layers().length);
+    if (document.documentElement) {
+      mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObserve);
+  else startObserve();
+
+  // ---- 安卓 Capacitor 物理返回：覆盖旧 __appBack ----
+  window.__appBack = function () {
+    var root = topLayer();
+    if (root) {
+      if (isGate(root)) {
+        // 登录门：原生壳直接退出 App，而不是卡在里面
+        try { window.Capacitor.Plugins.App.exitApp(); return; } catch (e) {}
+      }
+      goBack();
+      return;
+    }
+    if (typeof legacyAppBack === 'function') { try { legacyAppBack(); } catch (e) {} }
+  };
+
+  // 暴露给自动化测试/调试
+  window.__overlayNav = {
+    top: topLayer, layers: layers, back: goBack, maskDismiss: maskDismiss,
+    depth: function () { return depth; }
+  };
+})();
+</script>
 </body>
 </html>
