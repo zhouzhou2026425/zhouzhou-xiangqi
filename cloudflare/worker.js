@@ -88,21 +88,29 @@ async function authUid(req, env) {
   return row ? uid : null;
 }
 
+function statBlock(w, l, d) {
+  const games = w + l + d;
+  return { wins: w, losses: l, draws: d, games: games,
+    winRate: games ? Math.round(w * 1000 / games) / 10 : 0 };
+}
+
 function publicUser(u, p) {
   const prof = p || {};
-  return {
+  const ow = prof.wins || 0, ol = prof.losses || 0, od = prof.draws || 0;
+  const pw = prof.pve_wins || 0, pl = prof.pve_losses || 0, pd = prof.pve_draws || 0;
+  const online = statBlock(ow, ol, od);
+  const pve = statBlock(pw, pl, pd);
+  const total = statBlock(ow + pw, ol + pl, od + pd);
+  return Object.assign({
     uid: u.uid,
     nickname: u.nickname,
     points: u.points || 0,
     rank: u.rank || '',
     avatar: prof.avatar || '',
     title: prof.title || '',
-    wins: prof.wins || 0,
-    losses: prof.losses || 0,
-    draws: prof.draws || 0,
     online: nowMs() - (u.last_seen || 0) < ONLINE_MS,
     lastSeen: u.last_seen || 0
-  };
+  }, total, { onlineStats: online, pveStats: pve });
 }
 
 // ---- 玩家资料（头像/称号/战绩）----
@@ -122,12 +130,31 @@ function autoTitle(w, l, d) {
   return '新手上路';
 }
 
+let profileMigrated = false;
+// 老库补人机战绩三列（D1 不支持 ADD COLUMN IF NOT EXISTS，用 PRAGMA 判断）
+async function migrateProfile(env) {
+  if (profileMigrated) return;
+  try {
+    const info = await env.DB.prepare('PRAGMA table_info(user_profile)').all();
+    const names = new Set((info.results || []).map(function (c) { return c.name; }));
+    if (!names.size) return; // 表还没建，ensureProfile 会按新结构建
+    for (const c of ['pve_wins', 'pve_losses', 'pve_draws']) {
+      if (!names.has(c)) {
+        await env.DB.prepare('ALTER TABLE user_profile ADD COLUMN ' + c + ' INTEGER NOT NULL DEFAULT 0').run();
+      }
+    }
+    profileMigrated = true;
+  } catch (e) { /* 下次请求再试 */ }
+}
+
 async function getProfile(env, uid) {
   try {
+    await migrateProfile(env);
     const row = await env.DB.prepare('SELECT * FROM user_profile WHERE uid = ?1').bind(uid).first();
     if (row) return row;
   } catch (e) { /* 表还没建 */ }
-  return { uid: uid, avatar: '', title: '', wins: 0, losses: 0, draws: 0 };
+  return { uid: uid, avatar: '', title: '', wins: 0, losses: 0, draws: 0,
+    pve_wins: 0, pve_losses: 0, pve_draws: 0 };
 }
 
 async function ensureProfile(env, uid) {
@@ -341,6 +368,47 @@ async function handle(req, env) {
     return json({ ok: true, id: id, to: kind === 'all' ? 'all' : to, receivers: cnt ? cnt.c : 1 });
   }
 
+  // ---- 管理端：导出全部玩家名单 ----
+  if (path === '/api/admin/players' && req.method === 'GET') {
+    const key = await adminKey(env);
+    if (!isAdmin(req, key)) return json({ error: '管理密钥不对' }, 403);
+    let rows = [];
+    try {
+      const res = await env.DB.prepare(
+        'SELECT u.uid, u.nickname, u.points, u.rank, u.created_at, u.last_seen, ' +
+        'p.title, p.wins, p.losses, p.draws, p.pve_wins, p.pve_losses, p.pve_draws, ' +
+        "CASE WHEN p.avatar LIKE 'data:%' THEN 'custom' ELSE p.avatar END AS avatar " +
+        'FROM users u LEFT JOIN user_profile p ON p.uid = u.uid ORDER BY u.uid'
+      ).all();
+      rows = res.results || [];
+    } catch (e) {
+      const res = await env.DB.prepare('SELECT uid, nickname, points, rank, created_at, last_seen FROM users ORDER BY uid').all();
+      rows = res.results || [];
+    }
+    const list = rows.map(function (r) {
+      const w = (r.wins || 0) + (r.pve_wins || 0);
+      const l = (r.losses || 0) + (r.pve_losses || 0);
+      const d = (r.draws || 0) + (r.pve_draws || 0);
+      const games = w + l + d;
+      return {
+        uid: r.uid,
+        nickname: r.nickname,
+        points: r.points || 0,
+        rank: r.rank || '',
+        title: r.title || '',
+        wins: w, losses: l, draws: d, games: games,
+        onlineWins: r.wins || 0, onlineLosses: r.losses || 0, onlineDraws: r.draws || 0,
+        pveWins: r.pve_wins || 0, pveLosses: r.pve_losses || 0, pveDraws: r.pve_draws || 0,
+        winRate: games ? Math.round(w * 1000 / games) / 10 : 0,
+        avatar: r.avatar || '',
+        createdAt: r.created_at || 0,
+        lastSeen: r.last_seen || 0,
+        online: nowMs() - (r.last_seen || 0) < ONLINE_MS
+      };
+    });
+    return json({ ok: true, total: list.length, players: list });
+  }
+
   // ---- 管理端：发布版本更新提示 ----
   if (path === '/api/admin/notice' && req.method === 'POST') {
     const key = await adminKey(env);
@@ -357,6 +425,53 @@ async function handle(req, env) {
       env.DB.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('update_ts', ?1)").bind(String(ts))
     ]);
     return json({ ok: true, version: ver, note: note, ts: ts });
+  }
+
+  // ---- 管理端：整库逻辑备份（SQL，Termux 脚本调用）----
+  if (path === '/api/admin/dump' && req.method === 'GET') {
+    const key = await adminKey(env);
+    if (!isAdmin(req, key)) return json({ error: '管理密钥不对' }, 403);
+    const q = function (sql) { return env.DB.prepare(sql).all(); };
+    const esc = function (v) {
+      if (v === null || v === undefined) return 'NULL';
+      if (typeof v === 'number' && isFinite(v)) return String(v);
+      if (v instanceof Uint8Array) {
+        let hex = '';
+        for (const b of v) hex += ('0' + b.toString(16)).slice(-2);
+        return "X'" + hex + "'";
+      }
+      // SQL 字符串允许直接含换行，只需把单引号翻倍
+      return "'" + String(v).replace(/'/g, "''") + "'";
+    };
+    let out = '-- 周周象棋数据库备份 ' + new Date().toISOString() + '\n';
+    out += '-- 恢复：Cloudflare D1 控制台执行本文件全部语句（INSERT OR REPLACE，不删多余数据）\n';
+    out += 'PRAGMA foreign_keys=OFF;\n';
+    try {
+      const tRes = await q("SELECT name FROM sqlite_master WHERE type='table' " +
+        "AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '\_cf\_%' ESCAPE '\\' ORDER BY name");
+      for (const tRow of (tRes.results || [])) {
+        const t = tRow.name;
+        if (!/^[A-Za-z0-9_]+$/.test(t)) continue;
+        const info = await q('PRAGMA table_info("' + t + '")');
+        const cols = (info.results || []).map(function (c) { return c.name; });
+        if (!cols.length) continue;
+        const data = await q('SELECT * FROM "' + t + '"');
+        out += '\n-- 表 ' + t + '（' + ((data.results || []).length) + ' 行）\n';
+        for (const row of (data.results || [])) {
+          const vals = cols.map(function (c) { return esc(row[c]); }).join(',');
+          out += 'INSERT OR REPLACE INTO "' + t + '" ("' + cols.join('","') + '") VALUES (' + vals + ');\n';
+        }
+      }
+    } catch (e) {
+      return json({ error: '导出失败：' + (e && e.message) }, 500);
+    }
+    return new Response(out, {
+      headers: {
+        'content-type': 'text/sql; charset=utf-8',
+        'content-disposition': 'attachment; filename="zzxq-backup.sql"',
+        'cache-control': 'no-store'
+      }
+    });
   }
 
   // ---- 以下需要登录 ----
@@ -570,12 +685,17 @@ async function handle(req, env) {
     const u = await env.DB.prepare('SELECT * FROM users WHERE uid = ?1').bind(id).first();
     if (!u) return json({ error: '没有找到这个玩家' }, 404);
     const prof = await getProfile(env, id);
-    const games = (prof.wins || 0) + (prof.losses || 0) + (prof.draws || 0);
+    const ow = prof.wins || 0, ol = prof.losses || 0, od = prof.draws || 0;
+    const pw = prof.pve_wins || 0, pl = prof.pve_losses || 0, pd = prof.pve_draws || 0;
+    const games = ow + ol + od + pw + pl + pd;
+    const wins = ow + pw;
     return json({
       ok: true,
       user: publicUser(u, prof),
       games: games,
-      winRate: games ? Math.round((prof.wins || 0) * 1000 / games) / 10 : 0,
+      winRate: games ? Math.round(wins * 1000 / games) / 10 : 0,
+      onlineStats: statBlock(ow, ol, od),
+      pveStats: statBlock(pw, pl, pd),
       isFriend: await isFriend(env, uid, id),
       isSelf: id === uid
     });
@@ -602,19 +722,39 @@ async function handle(req, env) {
     if (!body) return json({ error: '请求格式不对' }, 400);
     const r = String(body.result || '');
     if (['win', 'loss', 'draw'].indexOf(r) < 0) return json({ error: '结果只能是 win/loss/draw' }, 400);
+    // mode=pve 计人机战绩，其余（online/缺省）计真人联机
+    const mode = body.mode === 'pve' ? 'pve' : 'online';
+    await migrateProfile(env);
     await ensureProfile(env, uid);
     const prof = await getProfile(env, uid);
-    const w = (prof.wins || 0) + (r === 'win' ? 1 : 0);
-    const l = (prof.losses || 0) + (r === 'loss' ? 1 : 0);
-    const d = (prof.draws || 0) + (r === 'draw' ? 1 : 0);
-    const title = autoTitle(w, l, d);
-    await env.DB.prepare('UPDATE user_profile SET wins = ?1, losses = ?2, draws = ?3, title = ?4, updated_at = ?5 WHERE uid = ?6')
-      .bind(w, l, d, title, nowMs(), uid).run();
-    const games = w + l + d;
+    const pre = mode === 'pve'
+      ? { w: prof.pve_wins || 0, l: prof.pve_losses || 0, d: prof.pve_draws || 0 }
+      : { w: prof.wins || 0, l: prof.losses || 0, d: prof.draws || 0 };
+    const w = pre.w + (r === 'win' ? 1 : 0);
+    const l = pre.l + (r === 'loss' ? 1 : 0);
+    const d = pre.d + (r === 'draw' ? 1 : 0);
+    if (mode === 'pve') {
+      await env.DB.prepare('UPDATE user_profile SET pve_wins=?1, pve_losses=?2, pve_draws=?3, updated_at=?4 WHERE uid=?5')
+        .bind(w, l, d, nowMs(), uid).run();
+    } else {
+      await env.DB.prepare('UPDATE user_profile SET wins=?1, losses=?2, draws=?3, updated_at=?4 WHERE uid=?5')
+        .bind(w, l, d, nowMs(), uid).run();
+    }
+    // 称号按总战绩（人机 + 联机）
+    const after = await getProfile(env, uid);
+    const tw = (after.wins || 0) + (after.pve_wins || 0);
+    const tl = (after.losses || 0) + (after.pve_losses || 0);
+    const td = (after.draws || 0) + (after.pve_draws || 0);
+    const title = autoTitle(tw, tl, td);
+    await env.DB.prepare('UPDATE user_profile SET title=?1 WHERE uid=?2').bind(title, uid).run();
+    const onlineStats = statBlock(after.wins || 0, after.losses || 0, after.draws || 0);
+    const pveStats = statBlock(after.pve_wins || 0, after.pve_losses || 0, after.pve_draws || 0);
+    const total = statBlock(tw, tl, td);
     return json({
-      ok: true,
-      wins: w, losses: l, draws: d, title: title, games: games,
-      winRate: games ? Math.round(w * 1000 / games) / 10 : 0
+      ok: true, mode: mode, title: title,
+      wins: total.wins, losses: total.losses, draws: total.draws,
+      games: total.games, winRate: total.winRate,
+      onlineStats: onlineStats, pveStats: pveStats
     });
   }
 

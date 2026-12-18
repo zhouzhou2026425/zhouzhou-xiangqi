@@ -4959,6 +4959,9 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
     background: linear-gradient(180deg, #c8332a, #97201a); vertical-align: middle;
   }
   .pc-meta { font-size: 12px; color: #8a7050; margin-top: 4px; }
+  .pc-rec { display: flex; gap: 8px; line-height: 1.9; }
+  .pc-rec span { flex: 0 0 56px; color: #a0865e; }
+  .pc-rec b { font-weight: 600; color: #6e5636; }
   .pc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 6px; }
   .pc-cell {
     background: rgba(255, 250, 238, 0.78); border: 1px solid rgba(201, 184, 150, 0.6);
@@ -5409,7 +5412,7 @@ html[data-theme="dark"] .checkin-tip { color: #7b6d57 !important; }
     </div>
 
     <p class="settings-tip">设置会自动保存，下次打开仍然生效。</p>
-    <div class="ver-line" id="ver-line">周周象棋 v1.6.0 · 2026-12-16</div>
+    <div class="ver-line" id="ver-line">周周象棋 v1.6.1 · 2026-12-18</div>
   </div>
 </div>
 
@@ -18394,7 +18397,7 @@ window.XQ = {
 
   function finishResult(result) {
     state.gameResult = result;
-    try { reportOnlineResult(result); } catch (e) {}
+    try { reportGameResult(result); } catch (e) {}
     // 对局已经结束，不再需要断线恢复的快照
     clearLiveGame();
     state.killInfo = null;
@@ -20510,6 +20513,14 @@ window.XQ = {
       });
   }
 
+  function pcRecordLine(label, st) {
+    if (!st) return '';
+    var txt = st.games
+      ? (st.wins + ' 胜 ' + st.losses + ' 负' + (st.draws ? ' ' + st.draws + ' 和' : '') + ' · 胜率 ' + st.winRate + '%')
+      : '暂无对局';
+    return '<div class="pc-meta pc-rec"><span>' + label + '</span><b>' + avEsc(txt) + '</b></div>';
+  }
+
   function renderPlayerCard(res) {
     var body = document.getElementById('pc-body');
     if (!body) return;
@@ -20527,7 +20538,9 @@ window.XQ = {
       + '<div class="pc-cell"><b>' + rate + '%</b><span>胜率</span></div>'
       + '<div class="pc-cell"><b>' + (u.points || 0) + '</b><span>积分</span></div>'
       + '</div>'
-      + '<div class="pc-meta">段位：' + avEsc(u.rank || '未定级') + '　战绩：' + (u.wins || 0) + ' 胜 / ' + (u.losses || 0) + ' 负' + (u.draws ? ' / ' + u.draws + ' 和' : '') + '</div>';
+      + '<div class="pc-meta">段位：' + avEsc(u.rank || '未定级') + '</div>'
+      + pcRecordLine('真人对战', res.onlineStats)
+      + pcRecordLine('人机对战', res.pveStats);
     if (res.isSelf) {
       h += '<p class="level-tip" style="margin-top:12px;">这是你自己，头像可以在「我的」页面换</p>';
     } else if (!res.isFriend && u.uid) {
@@ -20564,11 +20577,45 @@ window.XQ = {
     }
   }
 
+  var mailKnownIds = null; // 首次拉取只建立基线，不弹旧邮件
+  var mailKnownUid = '';
   function refreshMailBadge() {
-    if (!loggedIn()) { setBell(0, false); return; }
+    if (!loggedIn()) { setBell(0, false); mailKnownUid = ''; mailKnownIds = null; return; }
+    var uidNow = (auth.user && auth.user.uid) || '';
+    if (mailKnownUid !== uidNow) { mailKnownUid = uidNow; mailKnownIds = null; }
     apiFetch('/api/mail').then(function (res) {
       mailCache = res || mailCache;
       setBell(res.unread || 0, true);
+      if (mailKnownIds === null) {
+        mailKnownIds = {};
+        (mailCache.mails || []).forEach(function (m) { mailKnownIds[m.id] = 1; });
+      }
+    }).catch(function () {});
+  }
+
+  // 在线时每 60 秒查一次：有新邮件且邮箱没开，弹轻提示
+  function pollMail() {
+    if (!loggedIn() || document.hidden) return;
+    var mailOpen = document.getElementById('modal-mail');
+    if (mailOpen && mailOpen.classList.contains('show')) return;
+    apiFetch('/api/mail').then(function (res) {
+      if (!res) return;
+      var oldUnread = mailCache.unread || 0;
+      mailCache = res;
+      setBell(res.unread || 0, true);
+      if (mailKnownIds === null) {
+        mailKnownIds = {};
+        (res.mails || []).forEach(function (m) { mailKnownIds[m.id] = 1; });
+        return;
+      }
+      var fresh = (res.mails || []).filter(function (m) { return !mailKnownIds[m.id]; });
+      (res.mails || []).forEach(function (m) { mailKnownIds[m.id] = 1; });
+      if (fresh.length) {
+        var top = fresh[0];
+        showToast('✉ 新邮件：' + top.title);
+      } else if ((res.unread || 0) > oldUnread) {
+        showToast('✉ 有一封未读邮件');
+      }
     }).catch(function () {});
   }
 
@@ -20688,22 +20735,26 @@ window.XQ = {
       .catch(function () {});
   }
 
-  // ---- 在线对局战绩上报 ----
-  function reportOnlineResult(resultObj) {
+  // ---- 对局战绩上报（真人联机 / 人机分开计）----
+  function reportGameResult(resultObj) {
     if (!loggedIn() || !resultObj) return;
-    if (state.gameMode !== 'online' || state.watch.enabled || state.puzzle) return;
+    if (state.watch.enabled || state.puzzle) return;
+    var mode = state.gameMode;
+    if (mode !== 'online' && mode !== 'pve') return; // 本机双人/闯关/观战不计
     if (state.resultReported) return;
     state.resultReported = true;
-    var mine = online.color;
+    var mine = mode === 'online' ? online.color : state.playerColor;
     var r = 'draw';
     if (resultObj.winner && mine) r = (resultObj.winner === mine) ? 'win' : 'loss';
-    apiFetch('/api/result', { method: 'POST', body: { result: r } })
+    apiFetch('/api/result', { method: 'POST', body: { result: r, mode: mode } })
       .then(function (res) {
         if (auth.user) {
           auth.user.title = res.title;
           auth.user.wins = res.wins;
           auth.user.losses = res.losses;
           auth.user.draws = res.draws;
+          auth.user.onlineStats = res.onlineStats;
+          auth.user.pveStats = res.pveStats;
           saveAuth();
         }
         renderLobbyProfile();
@@ -20761,6 +20812,10 @@ window.XQ = {
 
     refreshMailBadge();
     checkNotice();
+    setInterval(pollMail, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) pollMail();
+    });
     if (loggedIn()) {
       apiFetch('/api/me').then(function (res) {
         if (res && res.user) {
@@ -20776,7 +20831,8 @@ window.XQ = {
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
     window.__xqDebug = {
       state: state, online: online, renderChat: renderChat, openPlayerCard: openPlayerCard,
-      openMailbox: openMailbox, openAvatarEditor: openAvatarEditor, renderLobbyProfile: renderLobbyProfile
+      openMailbox: openMailbox, openAvatarEditor: openAvatarEditor, renderLobbyProfile: renderLobbyProfile,
+      reportGameResult: reportGameResult
     };
   }
 
@@ -20822,7 +20878,7 @@ window.XQ = {
   if (!secure) return;
   window.addEventListener('load', function () {
     // 带版本参数：换了页面就能触发新 SW 安装，避免旧缓存把更新挡住
-    navigator.serviceWorker.register('./sw.js?v=18').catch(function () {});
+    navigator.serviceWorker.register('./sw.js?v=19').catch(function () {});
   });
 })();
 </script>
